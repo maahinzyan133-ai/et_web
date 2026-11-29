@@ -5,7 +5,7 @@ export async function login(req,res,next) {
   try {
     const {u_identify,u_pass} = req.body || {};
     if (!u_identify || !u_pass) return res.status(400).json({status:"error",message:"u_identify and u_pass are required",data:null,token:null});
-    // Compatibility with the supplied PHP login.php, which stores MD5 passwords.
+    // Compatibility with legacy accounts that still store MD5 passwords.
     // Plan a password_hash migration; do not use MD5 for newly created accounts.
     const md5 = crypto.createHash("md5").update(String(u_pass).trim()).digest("hex");
     const users = await query(

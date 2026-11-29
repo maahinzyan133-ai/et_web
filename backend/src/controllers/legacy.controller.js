@@ -11,9 +11,9 @@ const adminCheck = async req => {
   return Number(rows[0]?.role_id)===1;
 };
 
-// Compatibility controller: PHP endpoint names remain as URL aliases only. All implementation is JavaScript.
+// Compatibility controller for endpoints retained during the migration. All implementation is JavaScript.
 export async function legacyEndpoint(req,res,next){
-  let ep=(req.params?.endpoint || req.path.split('/').pop()).replace(/\.php$/i,'');
+  let ep=req.params?.endpoint || req.path.split('/').pop();
   const cleanAliases={
     'auth':'auth','login':'login','logout':'logout','check-login':'check_login',
     'dashboard':'dashboard','break-check':'break_check','break-info':'break_info',
@@ -37,7 +37,15 @@ export async function legacyEndpoint(req,res,next){
     'analytics-admin':'admin_analytics','analytics-user':'fetch_analytics','cash-calculator':'cash_calculator',
     'reports-expense':'expense_report','reports-expense-download':'expense_report_download',
     'reports-requisition':'requisition_report','reports-requisition-download':'requisition_report_download',
-    'reports-attendance':'attendance_details_downloader','requisitions-range':'requisition_in_range'
+    'reports-attendance':'attendance_details_downloader','requisitions-range':'requisition_in_range',
+    'users':'user_details','users-role':'user_roles','roles':'user_roles',
+    'leaves':'all-leaves','leave-requests':'manage_leaves','leave-request':'add_leaves',
+    'expenses':'all-expense','expense':'add_expense','expense-requests':'manage_expense',
+    'requisitions':'all-requisition','requisition':'add_requisition',
+    'work-reports':'get_all_work_reports','work-report':'add_work_report',
+    'projects':'get_user_projects','project':'get_project_details',
+    'attendance':'attendance_in_range','attendance-punches':'attendance_under_user',
+    'reports':'user_report_download','profile':'dashboard'
   };
   ep=cleanAliases[ep]||ep;
   const b={...(req.query||{}),...(req.body||{})};

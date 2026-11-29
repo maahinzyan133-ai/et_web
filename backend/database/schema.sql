@@ -1,6 +1,6 @@
 -- TrexolyteTech database bootstrap
 -- MySQL 8.0+ / MariaDB 10.5+
--- IMPORTANT: inferred from the supplied legacy PHP API source. Review schema-audit.md
+-- IMPORTANT: inferred from the supplied legacy API source. Review schema-audit.md
 -- and reconcile with the live legacy database before production migration.
 -- Select the target test database in phpMyAdmin before importing this file.
 SET NAMES utf8mb4;
