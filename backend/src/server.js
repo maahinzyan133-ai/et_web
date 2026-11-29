@@ -9,6 +9,7 @@ import apiRoutes from "./routes/api.routes.js";
 import { pool } from "./config/database.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, "../..");
 const webDist = path.resolve(here, "../dist");
