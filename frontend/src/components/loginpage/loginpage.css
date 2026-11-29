@@ -198,8 +198,8 @@
 }
 
 .login-logo {
-  width: 240px;
-  height: 200px;
+  width: 280px;
+  height: 150px;
   object-fit: contain;
   margin-bottom: 2px;
   animation: pulse 2s infinite;

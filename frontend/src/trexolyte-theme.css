@@ -29,8 +29,11 @@ body {
 }
 
 .sidebar-logo img {
+  display: block;
+  width: 100%;
   max-width: 205px;
-  filter: brightness(0) invert(1);
+  height: 76px;
+  object-fit: contain;
 }
 
 .menu-link {

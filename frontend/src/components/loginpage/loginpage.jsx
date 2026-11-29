@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import './loginpage.css';
-import logo from '../../assets/GM-Logo.png';
 import { Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '@mui/material/Modal'; // Or use your preferred modal/dialog
@@ -229,8 +228,8 @@ const LoginWeb = () => {
       <div className="login-overlay" />
       <div className="login-scroll">
         <div className="login-center">
-          <img src={logo} alt="Logo" className="login-logo" />
-          <h1 className="login-title">Welcome Back</h1>
+          <img src="/trexolyte-logo.png" alt="Trexolyte Tech & IT Solutions" className="login-logo" />
+          <h1 className="login-title">Welcome to TrexolyteTech</h1>
           <form className="login-form" onSubmit={handleLogin} autoComplete="off">
             {loginError && <div className="login-error-text">{loginError}</div>}
             <input

@@ -17,7 +17,6 @@ import {
   FileText,
 } from "lucide-react";
 import "./sidebar.css";
-import logoUrl from "../../assets/geomaticx_logo.png";
 
 
 // Add role configuration
@@ -394,10 +393,9 @@ const Sidebar = () => {
   return (
     <div className="sidebar">
       <div className="sidebar-logo">
-        {/* Replace with your actual logo. You might need to adjust styling. */}
         <img
-          src={logoUrl}
-          alt="Geomaticx Logo"
+          src="/trexolyte-logo.png"
+          alt="Trexolyte Tech & IT Solutions"
           onError={(e) => (e.target.style.display = "none")}
         />
       </div>

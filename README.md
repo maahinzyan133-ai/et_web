@@ -37,3 +37,9 @@ Vite proxies `/api` requests to Express on port 3001. Run `npm run check` inside
 Build the UI with `npm run build` inside `frontend/`, then run `npm start` inside `backend/`. Express serves the built files from `frontend/dist`.
 
 The notifications module was removed. Legacy `.php` suffixes remain only as API URL aliases; no PHP runtime is required. Password-recovery OTP requires an email provider and currently returns `501`.
+
+## Create the first admin user
+
+After importing the schema, edit the four values at the top of [`backend/database/create-admin.sql`](backend/database/create-admin.sql), then run that script once against the selected database. It creates or updates the account and assigns role ID `1` (`Admin`). Sign in with the email and password you entered.
+
+The current API still checks legacy MD5 password hashes, so the script uses `MD5()` for compatibility. MD5 is not safe for production password storage; migrate the login and user-creation flows to a modern password hash before deploying with real accounts.
