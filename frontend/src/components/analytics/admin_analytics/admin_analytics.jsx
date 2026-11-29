@@ -68,7 +68,7 @@ const AdminAnalytics = () => {
 
         try {
             const response = await fetch(
-                `/api/admin_analytics.php?dataType=${dataType}&range=${dateRange}`,
+                `/api/admin_analytics?dataType=${dataType}&range=${dateRange}`,
                 {
                     method: "POST",
                     headers: {

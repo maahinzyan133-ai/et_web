@@ -91,7 +91,7 @@ export default function ExpenseReport() {
         }
 
         const response = await fetch(
-          "/api/expense_report.php?fetch_roles=true",
+          "/api/expense_report?fetch_roles=true",
           {
             method: "GET",
             headers: {
@@ -134,7 +134,7 @@ export default function ExpenseReport() {
       setSelectedUserId("");
 
       const response = await fetch(
-        `/api/expense_report.php?role_id=${roleId}`,
+        `/api/expense_report?role_id=${roleId}`,
         {
               method: "GET",
               headers: {
@@ -167,7 +167,7 @@ export default function ExpenseReport() {
       try {
         setLoadingExpenseTypes(true);
         const response = await fetch(
-          "/api/expense_types_fetcher.php",
+          "/api/expense_types_fetcher",
         {
               method: "GET",
               headers: {
@@ -194,7 +194,7 @@ export default function ExpenseReport() {
     }
 
     try {
-      const downloadUrl = `/api/expense_report_download.php?expense_type=${selectedHead}&creator_id=${selectedUserId}`;
+      const downloadUrl = `/api/expense_report_download?expense_type=${selectedHead}&creator_id=${selectedUserId}`;
       window.open(downloadUrl, '_blank');
     } catch (error) {
       console.error("Download error:", error);
@@ -224,7 +224,7 @@ export default function ExpenseReport() {
       };
 
       const response = await fetch(
-        "/api/expense_report.php",
+        "/api/expense_report",
         {
           method: "POST",
           headers: {

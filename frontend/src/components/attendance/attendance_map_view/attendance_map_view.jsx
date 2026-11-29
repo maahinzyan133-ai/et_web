@@ -53,7 +53,7 @@ const AttendanceMap = () => {
     const fetchAllUsers = async () => {
       updateLoading('allUsers', true);
       try {
-        const data = await apiCall('/api/user_details.php', null, true);
+        const data = await apiCall('/api/user_details', null, true);
         setAllUsers(Array.isArray(data) ? data : []);
       } catch {
         setAllUsers([]);
@@ -76,7 +76,7 @@ const AttendanceMap = () => {
       updateLoading('users', true);
       try {
         const userId = localStorage.getItem('userid');
-        const data = await apiCall('/api/get_project_details.php', {
+        const data = await apiCall('/api/get_project_details', {
           user_id: userId,
           project_id: selectedProjects[0]?.value
         });
@@ -107,7 +107,7 @@ const AttendanceMap = () => {
       }
       
       try {
-        const data = await apiCall('/api/get_user_projects.php', {
+        const data = await apiCall('/api/get_user_projects', {
           user_id: userId
         });
         
@@ -128,14 +128,14 @@ const AttendanceMap = () => {
     fetchProjects();
   }, [apiCall, updateLoading]);
 
-  // Fetch users for attendance_under_user.php if no project is selected
+  // Fetch users for attendance_under_user if no project is selected
   useEffect(() => {
     if (selectedProjects.length === 0) {
       const fetchAttendanceUsers = async () => {
         updateLoading('allUsers', true);
         try {
           const userId = localStorage.getItem('userid');
-          const data = await apiCall('/api/attendance_under_user.php', { userId }, true);
+          const data = await apiCall('/api/attendance_under_user', { userId }, true);
           if (data.status === 'success' && Array.isArray(data.data)) {
             setAttendanceUsers(data.data);
           } else {
@@ -176,9 +176,9 @@ const AttendanceMap = () => {
     
     marker.addListener('click', async () => {
       infoWindow.open(mapInstanceRef.current, marker);
-      // Fetch user details from dashboard.php
+      // Fetch user details from dashboard
       try {
-        const dashboardRes = await apiCall('/api/user_details_map_view.php', { user_id: userInfo.user_id }, true);
+        const dashboardRes = await apiCall('/api/user_details_map_view', { user_id: userInfo.user_id }, true);
      
         if (dashboardRes.status === 'success' && dashboardRes.data) {
           setSelectedUserRecord({
@@ -282,7 +282,7 @@ const AttendanceMap = () => {
     try {
       const results = await Promise.all(
         selectedUsers.map(user =>
-          apiCall('/api/fetch_punch_location.php', {
+          apiCall('/api/fetch_punch_location', {
             user_id: user.value,
             startDate,
             endDate

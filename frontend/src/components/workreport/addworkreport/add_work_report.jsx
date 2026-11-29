@@ -37,7 +37,7 @@ const AddWorkReport = () => {
     const fetchUserData = async () => {
       try {
         const response = await fetch(
-          "/api/dashboard.php",
+          "/api/dashboard",
           {
             method: "POST",
             headers: {
@@ -83,7 +83,7 @@ const AddWorkReport = () => {
       const storedUserId = localStorage.getItem("userid");
       try {
         const response = await fetch(
-          "/api/get_user_projects.php",
+          "/api/get_user_projects",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -145,7 +145,7 @@ const AddWorkReport = () => {
         console.log('Submitting payload:', payload);
 
         const response = await fetch(
-            "/api/add_work_report.php",
+            "/api/add_work_report",
             {
                 method: "POST",
                 headers: {

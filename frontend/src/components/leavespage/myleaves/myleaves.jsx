@@ -39,7 +39,7 @@ const MyLeaves = () => {
         }
 
         const response = await fetch(
-          "/api/my-leaves.php",
+          "/api/my-leaves",
           {
             method: "POST",
             headers: {

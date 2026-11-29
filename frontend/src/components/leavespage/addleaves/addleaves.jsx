@@ -53,7 +53,7 @@ const AddLeaves = () => {
         }
 
         const response = await fetch(
-          "/api/dashboard.php",
+          "/api/dashboard",
           {
             method: "POST",
             headers: {
@@ -65,7 +65,7 @@ const AddLeaves = () => {
         );
 
         const roleResponse = await fetch(
-          "/api/user_role_fetcher.php",
+          "/api/user_role_fetcher",
           {
             method: "POST",
             headers: {
@@ -109,7 +109,7 @@ const AddLeaves = () => {
     const fetchRoles = async () => {
       try {
         const response = await fetch(
-          "/api/add-leaves1.php?fetch_roles=true",
+          "/api/add-leaves1?fetch_roles=true",
           {
             method: "GET",
             headers: {
@@ -139,7 +139,7 @@ const AddLeaves = () => {
   const fetchUsersByRole = async (roleId) => {
     try {
       const response = await fetch(
-        `/api/add-leaves1.php?role_id=${roleId}`,
+        `/api/add-leaves1?role_id=${roleId}`,
         {
           method: "GET",
           headers: {
@@ -187,7 +187,7 @@ const AddLeaves = () => {
       });
 
       const response = await fetch(
-        "/api/add-leaves1.php",
+        "/api/add-leaves1",
         {
           method: "POST",
           headers: {

@@ -49,7 +49,7 @@ const UserAttendance = () => {
         setError(null);
         try {
             const requestBody = userId ? { user_id: userId, start_date: start, end_date: end } : {};
-            const response = await fetch(`${API_BASE_URL}/user_attendance.php`, {
+            const response = await fetch(`${API_BASE_URL}/user_attendance`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -93,7 +93,7 @@ const UserAttendance = () => {
         setError(null);
         setTrackingData([]); 
         try {
-            const response = await fetch(`${API_BASE_URL}/get_location.php`, {
+            const response = await fetch(`${API_BASE_URL}/get_location`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

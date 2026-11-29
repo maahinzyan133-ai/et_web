@@ -50,7 +50,7 @@ const RequisitionFormWeb = () => {
         }
 
         const roleResponse = await fetch(
-          "/api/user_role_fetcher.php",
+          "/api/user_role_fetcher",
           {
             method: "POST",
             headers: {
@@ -63,7 +63,7 @@ const RequisitionFormWeb = () => {
 
         // Add token to dashboard API call
         const userResponse = await fetch(
-          "/api/dashboard.php",
+          "/api/dashboard",
           {
             method: "POST",
             headers: {
@@ -110,7 +110,7 @@ const RequisitionFormWeb = () => {
       try {
         const token = localStorage.getItem("authToken");
         const res = await fetch(
-          "/api/add_expense.php?fetch_roles=true",
+          "/api/add_expense?fetch_roles=true",
           {
             method: "GET",
             headers: {
@@ -149,7 +149,7 @@ const RequisitionFormWeb = () => {
         try {
           const token = localStorage.getItem("authToken");
           const res = await fetch(
-            `/api/add_expense.php?role_id=${selectedRole}`,
+            `/api/add_expense?role_id=${selectedRole}`,
             {
               method: "GET",
               headers: {
@@ -255,7 +255,7 @@ const RequisitionFormWeb = () => {
       };
 
       const response = await fetch(
-        "/api/add_requisition.php",
+        "/api/add_requisition",
         {
           method: "POST",
           headers: {

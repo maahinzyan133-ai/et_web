@@ -37,7 +37,7 @@ const Attendance = () => {
     setLoadingModalProjects(true);
     try {
       const response = await fetch(
-        "/api/get_user_projects.php",
+        "/api/get_user_projects",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -71,7 +71,7 @@ const Attendance = () => {
     setLoadingProjectUsers(true);
     try {
       const userId = localStorage.getItem("userid");
-      const response = await fetch("/api/users_under_project.php", {
+      const response = await fetch("/api/users_under_project", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ expense_type_id: proj.project_id, userId })
@@ -108,7 +108,7 @@ const Attendance = () => {
             return;
           }
           const response = await fetch(
-            "/api/attendance_under_user.php",
+            "/api/attendance_under_user",
             {
               method: "POST",
               headers: {
@@ -149,7 +149,7 @@ const Attendance = () => {
             return;
           }
           const response = await fetch(
-            "/api/get_user_projects.php",
+            "/api/get_user_projects",
             {
               method: "POST",
               headers: {

@@ -67,7 +67,7 @@ const Reports = () => {
         return;
       }
       try {
-        const response = await fetch("/api/get_user_projects.php", {
+        const response = await fetch("/api/get_user_projects", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ user_id: userId })
@@ -92,7 +92,7 @@ const Reports = () => {
       setLoadingAllUsers(true);
       try {
         const token = localStorage.getItem("authToken");
-        const response = await fetch("/api/user_details.php", {
+        const response = await fetch("/api/user_details", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         });
@@ -122,7 +122,7 @@ const Reports = () => {
       setLoadingUsers(true);
       const userId = localStorage.getItem("userid");
       try {
-        const response = await fetch("/api/get_project_details.php", {
+        const response = await fetch("/api/get_project_details", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ user_id: userId, project_id: selectedProject })
@@ -150,7 +150,7 @@ const Reports = () => {
         setLoadingExpenseTypes(true);
         try {
           const token = localStorage.getItem("authToken");
-          const response = await fetch("/api/add_expense.php?fetch_expense_heads=true", {
+          const response = await fetch("/api/add_expense?fetch_expense_heads=true", {
             method: "GET",
             headers: { "Authorization": `Bearer ${token}` },
           });
@@ -202,7 +202,7 @@ const Reports = () => {
         // Fetch attendance for each user
         const userFetches = selectedUsers.map(userOption => {
           const userId = userOption.value;
-          return fetch("/api/attendance_in_range.php", {
+          return fetch("/api/attendance_in_range", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
             body: JSON.stringify({ user_id: userId, start_date: dateFrom, end_date: dateTo })
@@ -235,7 +235,7 @@ const Reports = () => {
       setWorkReportLoading(true);
       try {
         const token = localStorage.getItem("authToken");
-        const response = await fetch("/api/get_all_work_reports.php", {
+        const response = await fetch("/api/get_all_work_reports", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
           // No body needed for all reports
@@ -278,7 +278,7 @@ const Reports = () => {
           };
           if (selectedProject) body.expense_type_id = selectedProject;
           if (selectedExpenseType) body.expense_head_id = selectedExpenseType;
-          return fetch("/api/expense_report_fetcher.php", {
+          return fetch("/api/expense_report_fetcher", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
             body: JSON.stringify(body)
@@ -315,7 +315,7 @@ const Reports = () => {
       try {
         const token = localStorage.getItem("authToken");
         const userIds = selectedUsers.map(user => user.value);
-        const response = await fetch("/api/requisition_in_range.php", {
+        const response = await fetch("/api/requisition_in_range", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
           body: JSON.stringify({

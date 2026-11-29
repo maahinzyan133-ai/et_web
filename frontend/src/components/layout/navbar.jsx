@@ -48,7 +48,7 @@ const Navbar = () => {
         setRoleId(parseInt(storedRoleId));
 
         const response = await fetch(
-          "/api/dashboard.php",
+          "/api/dashboard",
           {
             method: "POST",
             headers: {
@@ -68,7 +68,7 @@ const Navbar = () => {
         const result = await response.json();
         if (result.status === "success") {
           const roleResponse = await fetch(
-            "/api/user_role_fetcher.php",
+            "/api/user_role_fetcher",
             {
               method: "POST",
               headers: {
@@ -138,7 +138,7 @@ const Navbar = () => {
     const userId = localStorage.getItem("userid");
     const authToken = localStorage.getItem("authToken");
     try {
-      await fetch("/api/logout.php", {
+      await fetch("/api/logout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -173,7 +173,7 @@ const Navbar = () => {
       const userId = localStorage.getItem('userid');
       if (!token || !userId) return;
       try {
-        const response = await fetch('/api/break_check.php', {
+        const response = await fetch('/api/break_check', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

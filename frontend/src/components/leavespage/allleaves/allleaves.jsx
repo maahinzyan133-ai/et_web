@@ -61,7 +61,7 @@ export default function AllLeaves() {
 
         setLoading(true);
         const response = await fetch(
-          "/api/all-leaves.php",
+          "/api/all-leaves",
           {
             method: "POST",
             headers: {

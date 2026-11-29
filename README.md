@@ -36,7 +36,7 @@ Vite proxies `/api` requests to Express on port 3001. Run `npm run check` inside
 
 Run `npm run build` inside `backend/` to build the UI into `backend/dist` and syntax-check the API, then run `npm start` inside `backend/`. The deployment build must include the `frontend/` source.
 
-The notifications module was removed. Legacy `.php` suffixes remain only as API URL aliases; no PHP runtime is required. Password-recovery OTP requires an email provider and currently returns `501`.
+The application uses React, Express, and MySQL only. There is no PHP runtime or PHP source dependency. Password-recovery OTP requires an email provider and currently returns `501`.
 
 ## Create the first admin user
 

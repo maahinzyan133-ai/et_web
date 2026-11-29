@@ -13,7 +13,33 @@ const adminCheck = async req => {
 
 // Compatibility controller: PHP endpoint names remain as URL aliases only. All implementation is JavaScript.
 export async function legacyEndpoint(req,res,next){
-  const ep=req.path.split('/').pop().replace(/\.php$/i,'');
+  let ep=(req.params?.endpoint || req.path.split('/').pop()).replace(/\.php$/i,'');
+  const cleanAliases={
+    'auth':'auth','login':'login','logout':'logout','check-login':'check_login',
+    'dashboard':'dashboard','break-check':'break_check','break-info':'break_info',
+    'break-start':'break_start','break-end':'break_end',
+    'attendance-login':'user_attendance_login','attendance-logout':'user_attendance_logout',
+    'get-location':'get_location','profile-image':'profile_image_handler',
+    'leaves-add':'add_leaves','leaves-all':'all-leaves','leaves-manage':'manage_leaves','leaves-mine':'my-leaves',
+    'leaves-approve':'approve_reject_leaves','expenses-add':'add_expense','expenses-all':'all-expense',
+    'expenses-mine':'my-expenses','expenses-manage':'manage_expense','expenses-approve':'approve_reject_expense',
+    'requisitions-add':'add_requisition','requisitions-all':'all-requisition','requisitions-mine':'my-requisitions',
+    'requisitions-manage':'manage_requisitions','requisitions-approve':'approve_reject_requisitions',
+    'work-reports-add':'add_work_report','work-reports-all':'get_all_work_reports','work-reports-mine':'get_my_work_reports',
+    'projects-add':'add_project','projects-mine':'get_user_projects','project-details':'get_project_details',
+    'project-users':'users_under_project','project-roles':'project_role_fetcher','expense-types':'expense_types',
+    'attendance-range':'attendance_in_range','attendance-under-user':'attendance_under_user',
+    'attendance-details':'attendance_details_downloader','punch-location':'fetch_punch_location',
+    'users-all':'user_details','users-count':'user_count','users-roles':'user_roles','users-save':'user_save',
+    'users-delete':'user_delete','users-toggle-status':'toggle_user_status','users-update-role':'update_user_role',
+    'profile-update':'update_profile','role-form':'role_form','role-expense':'role_expense_api',
+    'expense-capping':'capping_amount_api','expense-capping-update':'user_expense_amount_change_api',
+    'analytics-admin':'admin_analytics','analytics-user':'fetch_analytics','cash-calculator':'cash_calculator',
+    'reports-expense':'expense_report','reports-expense-download':'expense_report_download',
+    'reports-requisition':'requisition_report','reports-requisition-download':'requisition_report_download',
+    'reports-attendance':'attendance_details_downloader','requisitions-range':'requisition_in_range'
+  };
+  ep=cleanAliases[ep]||ep;
   const b={...(req.query||{}),...(req.body||{})};
   const me=uid(req);
   try {

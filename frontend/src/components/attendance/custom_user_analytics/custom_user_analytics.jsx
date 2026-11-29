@@ -58,7 +58,7 @@ const fetchAttendanceData = async (userId, startDate, endDate) => {
             throw new Error('Authentication token not found');
         }
 
-        const response = await fetch('/api/fetch_analytics.php', {
+        const response = await fetch('/api/fetch_analytics', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

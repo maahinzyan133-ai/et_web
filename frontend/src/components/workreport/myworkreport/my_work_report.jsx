@@ -32,7 +32,7 @@ const MyWorkReport = () => {
         }
 
         const response = await fetch(
-          "/api/get_my_work_reports.php",
+          "/api/get_my_work_reports",
           {
             method: "POST",
             headers: {

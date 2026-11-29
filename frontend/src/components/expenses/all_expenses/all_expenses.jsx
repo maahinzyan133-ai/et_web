@@ -112,7 +112,7 @@ const AllExpensesWeb = () => {
       }
 
       const response = await fetch(
-        "/api/all-expense.php",
+        "/api/all-expense",
         {
           method: "POST",
           headers: {

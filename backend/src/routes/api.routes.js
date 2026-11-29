@@ -43,28 +43,59 @@ const upload = multer({
 const uploadFiles = [requireAuth, upload.any(), legacyEndpoint];
 
 router.post("/login.php", login);
+router.post("/login", login);
 router.all("/logout.php", requireAuth, logout);
+router.all("/logout", requireAuth, logout);
 router.post("/change-password.php", requireAuth, changePassword);
+router.post("/change-password", requireAuth, changePassword);
 router.all(["/forgot_password.php", "/verify_otp.php", "/reset_password.php"], (req, res) => {
   res.status(501).json({ status: "error", message: "Password recovery requires an email delivery service configuration." });
 });
 router.all("/check_login.php", requireAuth, checkLogin);
+router.all("/check-login", requireAuth, checkLogin);
+router.all("/check_login", requireAuth, checkLogin);
 router.all("/dashboard.php", requireAuth, dashboard);
+router.all("/dashboard", requireAuth, dashboard);
 router.all("/break_check.php", requireAuth, breakCheck);
 router.all("/break_info.php", requireAuth, breakInfo);
 router.all("/break_start.php", requireAuth, breakStart);
 router.all("/break_end.php", requireAuth, breakEnd);
+router.all(["/break_check","/break_info","/break_start","/break_end"], requireAuth, (req,res,next)=>{
+  if(req.path.endsWith("break_check")) return breakCheck(req,res,next);
+  if(req.path.endsWith("break_info")) return breakInfo(req,res,next);
+  if(req.path.endsWith("break_start")) return breakStart(req,res,next);
+  return breakEnd(req,res,next);
+});
+router.all(["/break-check","/break-info","/break-start","/break-end"], requireAuth, (req,res,next)=>{
+  if(req.path.endsWith("break-check")) return breakCheck(req,res,next);
+  if(req.path.endsWith("break-info")) return breakInfo(req,res,next);
+  if(req.path.endsWith("break-start")) return breakStart(req,res,next);
+  return breakEnd(req,res,next);
+});
 router.all("/user_attendance_login.php", requireAuth, attendanceLogin);
 router.all("/user_attendance_logout.php", requireAuth, attendanceLogout);
+router.all("/user_attendance_login", requireAuth, attendanceLogin);
+router.all("/user_attendance_logout", requireAuth, attendanceLogout);
+router.all("/attendance-login", requireAuth, attendanceLogin);
+router.all("/attendance-logout", requireAuth, attendanceLogout);
 router.all("/get_location.php", requireAuth, getLocation);
+router.all("/get-location", requireAuth, getLocation);
+router.all("/get_location", requireAuth, getLocation);
 router.all("/profile_image_handler.php", ...uploadFiles);
+router.all("/profile-image", ...uploadFiles);
 router.all("/active_status.php", requireAuth, legacyEndpoint);
+router.all("/auth.php", requireAuth, (req,res) => res.json({status:"success",user_id:req.user.id}));
+router.all("/auth", requireAuth, (req,res) => res.json({status:"success",user_id:req.user.id}));
 router.all("/add-leaves1.php", ...uploadFiles);
+router.all(["/leaves-add","/add-leaves1"], ...uploadFiles);
 router.all("/add_expense.php", ...uploadFiles);
+router.all("/expenses-add", ...uploadFiles);
+router.all("/add_expense", ...uploadFiles);
 router.all("/add_leaves.php", ...uploadFiles);
 router.all("/add_project.php", requireAuth, legacyEndpoint);
 router.all("/add_requisition.php", requireAuth, legacyEndpoint);
 router.all("/add_users.php", ...uploadFiles);
+router.all(["/users-save","/users-add","/add_users"], ...uploadFiles);
 router.all("/add_work_report.php", requireAuth, legacyEndpoint);
 router.all("/admin_analytics.php", requireAuth, legacyEndpoint);
 router.all("/all-expense.php", requireAuth, legacyEndpoint);
@@ -145,5 +176,9 @@ router.all("/users_under_project.php", requireAuth, legacyEndpoint);
 router.all("/view-attendance-report.php", requireAuth, legacyEndpoint);
 router.all("/fetchattendance.php", requireAuth, legacyEndpoint);
 
+router.all(["/forgot-password", "/verify-otp", "/reset-password", "/forgot_password", "/verify_otp", "/reset_password"], (req, res) => {
+  res.status(501).json({ status: "error", message: "Password recovery requires an email delivery service configuration." });
+});
 router.get("/health", async (req,res) => { try { await pool.query("SELECT 1"); return res.json({status:"ok",service:"TrexolyteTech API",runtime:"Node.js + Express",database:"connected",phpBackend:false}); } catch { return res.status(503).json({status:"error",service:"TrexolyteTech API",database:"disconnected",message:"MySQL connection failed"}); } });
+router.all("/:endpoint/:id?", requireAuth, legacyEndpoint);
 export default router;

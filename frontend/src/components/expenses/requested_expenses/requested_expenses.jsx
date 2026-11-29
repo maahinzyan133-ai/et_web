@@ -118,7 +118,7 @@ const ManageExpenseWeb = () => {
         const token = localStorage.getItem("authToken");
 
         const headsResponse = await fetch(
-          "/api/add_expense.php?fetch_expense_heads=true",
+          "/api/add_expense?fetch_expense_heads=true",
           {
             method: "GET",
             headers: {
@@ -152,7 +152,7 @@ const ManageExpenseWeb = () => {
       }
 
       const response = await fetch(
-        "/api/manage_expense.php",
+        "/api/manage_expense",
         {
           method: "POST",
           headers: {
@@ -233,7 +233,7 @@ const ManageExpenseWeb = () => {
       }
 
       const response = await fetch(
-        "/api/approve_reject_expense.php",
+        "/api/approve_reject_expense",
         {
           method: "POST",
           headers: {

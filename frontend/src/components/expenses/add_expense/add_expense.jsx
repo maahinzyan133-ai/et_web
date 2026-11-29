@@ -61,7 +61,7 @@ const ExpenseFormWeb = () => {
         }
 
         const roleResponse = await fetch(
-          "/api/user_role_fetcher.php",
+          "/api/user_role_fetcher",
           {
             method: "POST",
             headers: {
@@ -78,7 +78,7 @@ const ExpenseFormWeb = () => {
         }
 
         const userResponse = await fetch(
-          "/api/dashboard.php",
+          "/api/dashboard",
           {
             method: "POST",
             headers: {
@@ -103,7 +103,7 @@ const ExpenseFormWeb = () => {
         });
 
         // Fetch capping amount
-        const cappingResponse = await fetch("/api/capping_amount_api.php", {
+        const cappingResponse = await fetch("/api/capping_amount_api", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -119,7 +119,7 @@ const ExpenseFormWeb = () => {
         }
 
         // Fetch today's expenses
-        const todayResponse = await fetch("/api/my-expenses.php", {
+        const todayResponse = await fetch("/api/my-expenses", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -175,7 +175,7 @@ const ExpenseFormWeb = () => {
       try {
         const token = localStorage.getItem("authToken");
         const res = await fetch(
-          "/api/add_expense.php?fetch_roles=true",
+          "/api/add_expense?fetch_roles=true",
           {
             method: "GET",
             headers: {
@@ -206,7 +206,7 @@ const ExpenseFormWeb = () => {
         try {
           const token = localStorage.getItem("authToken");
           const res = await fetch(
-            `/api/add_expense.php?role_id=${selectedRole}`,
+            `/api/add_expense?role_id=${selectedRole}`,
             {
               method: "GET",
               headers: {
@@ -263,7 +263,7 @@ const ExpenseFormWeb = () => {
         const token = localStorage.getItem("authToken");
         
         const typesResponse = await fetch(
-          "/api/add_expense.php?fetch_expense_types=true",
+          "/api/add_expense?fetch_expense_types=true",
           {
             method: "GET",
             headers: {
@@ -277,7 +277,7 @@ const ExpenseFormWeb = () => {
         }
 
         const headsResponse = await fetch(
-          "/api/add_expense.php?fetch_expense_heads=true",
+          "/api/add_expense?fetch_expense_heads=true",
           {
             method: "GET",
             headers: {
@@ -590,7 +590,7 @@ const ExpenseFormWeb = () => {
         console.log(`${key}:`, value instanceof File ? value.name : value);
       }
       const response = await fetch(
-        "/api/add_expense.php",
+        "/api/add_expense",
         {
           method: "POST",
           headers: {

@@ -102,7 +102,7 @@ export default function MyRequisitions() {
 
         setLoading(true);
         const response = await fetch(
-          "/api/my-requisitions.php",
+          "/api/my-requisitions",
           {
             method: "POST",
             headers: {

@@ -14,7 +14,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
-const API_URL = "/api/attendance_in_range.php";
+const API_URL = "/api/attendance_in_range";
 const initialHolidays = [
   { id: "1", name: "Bengali New Year", date: "2025-04-15", isSunday: false },
   { id: "2", name: "Good Friday", date: "2025-04-18", isSunday: false },
@@ -70,7 +70,7 @@ export default function MyAttendance() {
 
     const fetchApprovedLeaves = async () => {
       try {
-        const response = await fetch("/api/my-leaves.php", {
+        const response = await fetch("/api/my-leaves", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -102,7 +102,7 @@ export default function MyAttendance() {
     const fetchLeaves = async () => {
       try {
         const token = localStorage.getItem("authToken");
-        const response = await fetch("/api/my-leaves.php", {
+        const response = await fetch("/api/my-leaves", {
           method: "GET",
           headers: { "Authorization": `Bearer ${token}` }
         });

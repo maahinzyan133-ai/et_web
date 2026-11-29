@@ -157,7 +157,7 @@ const ProjectManagementDashboard = () => {
     try {
       // Change to GET method for fetching projects list
       const response = await fetch(
-        "/api/expense_types.php?action=get_all",
+        "/api/expense_types?action=get_all",
         {
           method: "GET", // Changed from POST to GET
           headers: {
@@ -282,7 +282,7 @@ const ProjectManagementDashboard = () => {
       const userId = localStorage.getItem("userid");
       if (!userId) return;
       const response = await fetch(
-        "/api/dashboard.php",
+        "/api/dashboard",
         {
           method: "POST",
           headers: {
@@ -323,7 +323,7 @@ const ProjectManagementDashboard = () => {
 
     try {
       const response = await fetch(
-        "/api/get_employees.php",
+        "/api/get_employees",
         {
           method: "GET",
           headers: {
@@ -360,7 +360,7 @@ const ProjectManagementDashboard = () => {
     try {
       const userId = localStorage.getItem("userid");
       const response = await fetch(
-        "/api/get_user_projects.php",
+        "/api/get_user_projects",
         {
           method: "POST",
           headers: {
@@ -474,7 +474,7 @@ const ProjectManagementDashboard = () => {
     }
 
     const apiUrl =
-      "/api/add_project.php";
+      "/api/add_project";
     const isEditing = !!editingProjectId;
     console.log("Editing:", isEditing);
 
@@ -554,7 +554,7 @@ const ProjectManagementDashboard = () => {
 
     try {
       const response = await fetch(
-        "/api/expense_types.php",
+        "/api/expense_types",
         {
           method: "PUT",
           headers: {

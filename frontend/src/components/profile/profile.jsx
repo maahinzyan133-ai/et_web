@@ -46,7 +46,7 @@ const ProfileScreen = () => {
                     return;
                 }
 
-                const response = await fetch('/api/dashboard.php', {
+                const response = await fetch('/api/dashboard', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -83,7 +83,7 @@ const ProfileScreen = () => {
 
         const fetchUserRole = async (userId, token) => {
             try {
-                const response = await fetch('/api/user_role_fetcher.php', {
+                const response = await fetch('/api/user_role_fetcher', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -177,7 +177,7 @@ const ProfileScreen = () => {
 
 
             const response = await fetch(
-                '/api/profile_user_info_changer.php',
+                '/api/profile_user_info_changer',
                 {
                     method: 'POST',
                     headers: {
@@ -233,7 +233,7 @@ const ProfileScreen = () => {
         try {
             const userId = localStorage.getItem('userid');
             const token = localStorage.getItem('authToken');
-            const response = await fetch('/api/change-password.php', {
+            const response = await fetch('/api/change-password', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

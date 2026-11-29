@@ -291,7 +291,7 @@ const Sidebar = () => {
       if (!userId) return;
       try {
         const response = await fetch(
-          "/api/project_role_fetcher.php",
+          "/api/project_role_fetcher",
           {
             method: "POST",
             headers: {
@@ -361,7 +361,7 @@ const Sidebar = () => {
     const userId = localStorage.getItem("userid");
     const authToken = localStorage.getItem("authToken");
     try {
-      await fetch("/api/logout.php", {
+      await fetch("/api/logout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

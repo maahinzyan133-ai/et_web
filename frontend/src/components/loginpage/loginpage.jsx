@@ -76,7 +76,7 @@ const LoginWeb = () => {
 
     setLoading(true);
     try {
-      const response = await fetch('/api/login.php', {
+      const response = await fetch('/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -131,7 +131,7 @@ const LoginWeb = () => {
     }
     setOtpLoading(true);
     try {
-      const response = await fetch('/api/forgot_password.php', {
+      const response = await fetch('/api/forgot_password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ u_email: forgotInput.trim() }),
@@ -158,7 +158,7 @@ const LoginWeb = () => {
     }
     setResetLoading(true);
     try {
-      const response = await fetch('/api/verify_otp.php', {
+      const response = await fetch('/api/verify_otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ u_email: forgotInput.trim(), otp: otpInput.trim() }),
@@ -188,7 +188,7 @@ const LoginWeb = () => {
     }
     setResetLoading(true);
     try {
-      const response = await fetch('/api/reset_password.php', {
+      const response = await fetch('/api/reset_password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

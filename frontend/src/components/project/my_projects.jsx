@@ -50,7 +50,7 @@ const MyProjects = () => {
       }
 
       const res = await fetch(
-        "/api/get_user_projects.php",
+        "/api/get_user_projects",
         {
           method: "POST",
           headers: {
@@ -123,7 +123,7 @@ const MyProjects = () => {
     setLoadingDetails(true);
     try {
       const response = await fetch(
-        "/api/get_project_details.php",
+        "/api/get_project_details",
         {
           method: "POST",
           headers: {

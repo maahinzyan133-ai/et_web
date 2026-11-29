@@ -161,7 +161,7 @@ const RequisitionReport = () => {
             }
 
             const response = await fetch(
-                "/api/requisition_report.php?fetch_roles=true",
+                "/api/requisition_report?fetch_roles=true",
                 {
                     method: "GET",
                     headers: {
@@ -201,7 +201,7 @@ const RequisitionReport = () => {
 
         try {
             const response = await fetch(
-                `/api/requisition_report.php?role_id=${roleId}`,
+                `/api/requisition_report?role_id=${roleId}`,
         {
               method: "GET",
               headers: {
@@ -248,7 +248,7 @@ const RequisitionReport = () => {
             };
 
             const response = await fetch(
-                "/api/requisition_report.php",
+                "/api/requisition_report",
                 {
                     method: "POST",
                     headers: {
@@ -302,7 +302,7 @@ const RequisitionReport = () => {
             return;
         }
         try {
-            let downloadUrl = `/api/requisition_report_download.php?user_id=${selectedUserId}`;
+            let downloadUrl = `/api/requisition_report_download?user_id=${selectedUserId}`;
             if (startDate) {
                 downloadUrl += `&start_date=${startDate.toISOString().split("T")[0]}`;
             }

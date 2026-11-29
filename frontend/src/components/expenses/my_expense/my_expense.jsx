@@ -44,7 +44,7 @@ const ExpenseDetailsWeb = () => {
       const token = localStorage.getItem("authToken");
       if (!userId || !token) return;
       // Fetch capping
-      const cappingResponse = await fetch("/api/capping_amount_api.php", {
+      const cappingResponse = await fetch("/api/capping_amount_api", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -59,7 +59,7 @@ const ExpenseDetailsWeb = () => {
         setUserCapping(null);
       }
       // Fetch today's expenses
-      const todayResponse = await fetch("/api/my-expenses.php", {
+      const todayResponse = await fetch("/api/my-expenses", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -109,7 +109,7 @@ const ExpenseDetailsWeb = () => {
     try {
       setLoading(true);
       const response = await fetch(
-        "/api/my-expenses.php",
+        "/api/my-expenses",
         {
           method: "POST",
           headers: {

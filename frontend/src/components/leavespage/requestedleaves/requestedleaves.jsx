@@ -72,7 +72,7 @@ export default function RequestedLeaves() {
 
         setLoading(true);
         const response = await fetch(
-          "/api/manage_leaves.php",
+          "/api/manage_leaves",
           {
             method: "POST",
             headers: {
@@ -162,7 +162,7 @@ export default function RequestedLeaves() {
       );
 
       const response = await fetch(
-        "/api/approve_reject_leaves.php",
+        "/api/approve_reject_leaves",
         {
           method: "POST",
           headers: {

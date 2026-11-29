@@ -100,7 +100,7 @@ export default function AllRequisitions() {
         }
 
         const response = await fetch(
-          "/api/all-requisition.php",
+          "/api/all-requisition",
           {
             method: "POST",
             headers: {

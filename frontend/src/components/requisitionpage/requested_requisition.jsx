@@ -70,7 +70,7 @@ const RequisitionsWeb = () => {
 
         setLoading(true);
         const response = await fetch(
-          "/api/all-requisition.php",
+          "/api/all-requisition",
           {
             method: "POST",
             headers: {
@@ -153,7 +153,7 @@ const RequisitionsWeb = () => {
       setDisappearing((prev) => ({ ...prev, [requisition_id]: action }));
       setTimeout(async () => {
         const response = await fetch(
-          "/api/approve_reject_requisitions.php",
+          "/api/approve_reject_requisitions",
           {
             method: "POST",
             headers: {

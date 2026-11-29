@@ -368,7 +368,7 @@ export default function DashboardWeb() {
     try {
       setCheckingAttendance(true);
       const response = await fetch(
-        "/api/check_login.php",
+        "/api/check_login",
         {
           method: "POST",
           headers: {
@@ -406,7 +406,7 @@ export default function DashboardWeb() {
       const token = localStorage.getItem("authToken");
 
       const response = await fetch(
-        "/api/dashboard.php",
+        "/api/dashboard",
         {
           method: "POST",
           headers: {
@@ -422,7 +422,7 @@ export default function DashboardWeb() {
 
       if (result.status === "success") {
         const roleResponse = await fetch(
-          "/api/user_role_fetcher.php",
+          "/api/user_role_fetcher",
           {
             method: "POST",
             headers: {
@@ -456,7 +456,7 @@ export default function DashboardWeb() {
   const fetchUserCount = useCallback(async () => {
     try {
       const response = await fetch(
-        "/api/user_count.php"
+        "/api/user_count"
       );
       const result = await response.json();
       setUserCount(result.user_count);
@@ -476,7 +476,7 @@ export default function DashboardWeb() {
       ).padStart(2, "0")}`;
 
       const response = await fetch(
-        `/api/cash_calculator.php?user_id=${userId}&date=${formattedDate}`
+        `/api/cash_calculator?user_id=${userId}&date=${formattedDate}`
       );
 
       const result = await response.json();
@@ -497,7 +497,7 @@ export default function DashboardWeb() {
 
       // Example endpoint, adjust as per your backend
       const response = await fetch(
-        `/api/fetch_analytics.php?user_id=${userId}`
+        `/api/fetch_analytics?user_id=${userId}`
       );
       const result = await response.json();
       if (result.status === 200) {
@@ -517,7 +517,7 @@ export default function DashboardWeb() {
       }
 
       const response = await fetch(
-        '/api/get_project_expense.php',
+        '/api/get_project_expense',
         {
           method: 'POST',
           headers: {
@@ -609,7 +609,7 @@ export default function DashboardWeb() {
     const checkUserOnBreak = async () => {
       if (!token || !userId) return;
       try {
-        const response = await fetch('/api/break_check.php', {
+        const response = await fetch('/api/break_check', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -654,7 +654,7 @@ export default function DashboardWeb() {
           const token = localStorage.getItem("authToken");
           if (!userId || !token) return;
           const res = await fetch(
-            "/api/get_user_projects.php",
+            "/api/get_user_projects",
             {
               method: "POST",
               headers: {
@@ -706,7 +706,7 @@ export default function DashboardWeb() {
       
       try {
         const response = await fetch(
-          "/api/attendance_in_range.php",
+          "/api/attendance_in_range",
           {
             method: "POST",
             headers: {
@@ -754,7 +754,7 @@ export default function DashboardWeb() {
       };
 
       const response = await fetch(
-        "/api/user_attendance_login.php",
+        "/api/user_attendance_login",
         {
           method: "POST",
           headers: {
@@ -802,7 +802,7 @@ export default function DashboardWeb() {
       };
 
       const response = await fetch(
-        "/api/user_attendance_logout.php",
+        "/api/user_attendance_logout",
         {
           method: "POST",
           headers: {
@@ -1213,7 +1213,7 @@ export default function DashboardWeb() {
       const token = localStorage.getItem('authToken');
       // Example API endpoint, adjust as needed
       const res = await fetch(
-        '/api/get_project_details.php',
+        '/api/get_project_details',
         {
           method: 'POST',
           headers: {
@@ -1272,7 +1272,7 @@ export default function DashboardWeb() {
     }
     setBreakLoading(true);
     try {
-      const response = await fetch('/api/break_start.php', {
+      const response = await fetch('/api/break_start', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1307,7 +1307,7 @@ export default function DashboardWeb() {
     setBreakLoading(true);
     try {
       const break_duration = formatBreakTime(breakSeconds);
-      const response = await fetch('/api/break_end.php', {
+      const response = await fetch('/api/break_end', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1365,7 +1365,7 @@ export default function DashboardWeb() {
       return;
     }
     try {
-      const response = await fetch('/api/break_info.php', {
+      const response = await fetch('/api/break_info', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1403,7 +1403,7 @@ export default function DashboardWeb() {
     }
     setBreakDetailsLoading(true);
     try {
-      const response = await fetch('/api/break_info.php', {
+      const response = await fetch('/api/break_info', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

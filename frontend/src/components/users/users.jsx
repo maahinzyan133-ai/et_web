@@ -125,7 +125,7 @@ const Users = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "/api/user_roles.php",
+        "/api/user_roles",
         {
           method: "POST",
           headers: {
@@ -166,7 +166,7 @@ const Users = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "/api/user_details.php",
+        "/api/user_details",
         {
           method: "POST",
           headers: {
@@ -400,7 +400,7 @@ const Users = () => {
         cv: formData.cv,
       });
       const response = await fetch(
-        "/api/add_users.php",
+        "/api/add_users",
         {
           method: "POST",
           headers: {
@@ -463,7 +463,7 @@ const Users = () => {
       console.log("Role Data to Send:", roleDataToSend);
 
       const response = await fetch(
-        "/api/role_form.php",
+        "/api/role_form",
         {
           method: "POST",
           headers: {
@@ -513,7 +513,7 @@ const Users = () => {
         : "Are you sure you want to activate this account?";
       if (window.confirm(confirmationMessage)) {
         const response = await fetch(
-          "/api/toggle_user_status.php",
+          "/api/toggle_user_status",
           {
             method: "POST",
             headers: {
@@ -575,7 +575,7 @@ const Users = () => {
       };
 
       const response = await fetch(
-        `/api/user_save.php/${userId}`,
+        `/api/user_save/${userId}`,
         {
           method: "POST",
           headers: {
@@ -761,7 +761,7 @@ const Users = () => {
       }
       const loadingToast = toast.loading("Generating user report...");
       const response = await fetch(
-        "/api/filtered_user_report_download.php",
+        "/api/filtered_user_report_download",
         {
           method: "POST",
           headers: {
@@ -828,7 +828,7 @@ const Users = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "/api/role_api.php",
+        "/api/role_api",
         {
           method: "POST",
           headers: {
@@ -862,7 +862,7 @@ const Users = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "/api/role_expense_api.php",
+        "/api/role_expense_api",
         {
           method: "POST",
           headers: {
@@ -899,7 +899,7 @@ const Users = () => {
       setUserCappingLoading(true);
       setUserCappingError(null);
       const token = localStorage.getItem("authToken");
-      fetch("/api/capping_amount_api.php", {
+      fetch("/api/capping_amount_api", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -931,7 +931,7 @@ const Users = () => {
     if (!editedUser?.u_id) return;
     setUserCappingLoading(true);
     setUserCappingError(null);
-    fetch("/api/capping_amount_api.php", {
+    fetch("/api/capping_amount_api", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -964,7 +964,7 @@ const Users = () => {
     setUserCappingSaving(true);
     setUserCappingError(null);
     try {
-      const response = await fetch("/api/user_expense_amount_change_api.php", {
+      const response = await fetch("/api/user_expense_amount_change_api", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
