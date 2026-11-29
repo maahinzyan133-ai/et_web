@@ -11,7 +11,7 @@ import { pool } from "./config/database.js";
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, "../..");
-const webDist = path.join(projectRoot, "frontend", "dist");
+const webDist = path.resolve(here, "../dist");
 const allowed = (process.env.CORS_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean);
 app.disable("x-powered-by");
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" }, contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", "https://maps.googleapis.com", "https://maps.gstatic.com"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"], imgSrc: ["'self'", "data:", "blob:", "https://maps.googleapis.com", "https://maps.gstatic.com"], connectSrc: ["'self'", "https://maps.googleapis.com", "https://maps.gstatic.com", ...allowed], fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"], objectSrc: ["'none'"], frameAncestors: ["'self'"] } } }));
