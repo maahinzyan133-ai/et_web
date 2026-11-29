@@ -76,7 +76,7 @@ const LoginWeb = () => {
 
     setLoading(true);
     try {
-      const response = await fetch('/api/login', {
+      const response = await fetch('/api/login.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
