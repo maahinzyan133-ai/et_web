@@ -13,4 +13,4 @@ Run `npm run check` to syntax-check the backend. For production, run `npm run bu
 
 The schema in `database/schema.sql` is inferred, not a verified copy of the production schema. Test endpoints against a restored database before production use. The API uses native Express routes such as `/api/login`, `/api/dashboard`, and `/api/expenses-add`. No legacy server runtime or source dependency is used.
 
-To bootstrap the first admin, edit the placeholders in `database/create-admin.sql` and run it against the selected database. It assigns role ID `1`. The script uses MD5 only because the current login API expects that legacy format; migrate authentication to a modern password hash before production.
+To bootstrap the first admin, edit the placeholders in `database/create-admin.sql` and run it against the selected database. It assigns role ID `1`. The setup script creates a legacy MD5 hash, which the API upgrades to bcrypt after the first successful login. New accounts and password changes use bcrypt.

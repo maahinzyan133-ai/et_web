@@ -1,4 +1,5 @@
 import { query } from '../config/database.js';
+import { hashPassword, isLegacyMd5Hash, verifyPassword } from './auth.controller.js';
 
 const pick = (obj, ...keys) => { for (const k of keys) if (obj?.[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k]; return null; };
 const uid = req => Number(req.user?.id || pick(req.body,'u_id','user_id') || pick(req.query,'u_id','user_id'));
@@ -120,7 +121,7 @@ export async function legacyEndpoint(req,res,next){
           u_pro_img:profileImage?`uploads/${profileImage.filename}`:null,
           u_cv:cv?`uploads/${cv.filename}`:null,
         });
-        const crypto=await import('node:crypto'); const hashed=crypto.createHash('md5').update(pass).digest('hex');
+        const hashed=await hashPassword(pass);
         const result=await query('INSERT INTO user_details (user_id,u_fname,u_mname,u_lname,u_email,u_mob,u_pass,u_gender,u_city,u_state,u_country,u_organization,u_pro_img,u_cv,u_active,u_is_del,u_created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,NOW())',[userId,firstName,b.u_mname,b.u_lname,email,b.u_mob,hashed,b.u_gender,b.u_city,b.u_state,b.u_country,pick(b,'u_organization','organization'),b.u_pro_img,b.u_cv,Number(pick(b,'u_active','active')??1)]);
         let role=num(pick(b,'role_id'));
         const roleName=text(pick(b,'role_name'));
@@ -268,10 +269,10 @@ export async function legacyEndpoint(req,res,next){
       case 'device_id': {
         const identify=text(pick(b,'u_identify')), password=text(pick(b,'u_pass')), device=text(pick(b,'device_id'));
         if(!identify||!password||!device) return bad(res,'u_identify, u_pass and device_id are required');
-        const crypto=await import('node:crypto'); const hash=crypto.createHash('md5').update(password).digest('hex');
-        const users=await query('SELECT * FROM user_details WHERE (u_email=? OR u_mob=?) AND u_pass=? LIMIT 1',[identify,identify,hash]);
-        if(!users.length) return bad(res,'Invalid login credentials',401);
+        const users=await query('SELECT * FROM user_details WHERE (u_email=? OR u_mob=?) AND COALESCE(u_is_del,0)=0 LIMIT 1',[identify,identify]);
+        if(!users.length||!await verifyPassword(password,users[0].u_pass)) return bad(res,'Invalid login credentials',401);
         const user=users[0]; if(Number(user.u_active)===0) return bad(res,'You are deactivated',403);
+        if(isLegacyMd5Hash(user.u_pass)) await query('UPDATE user_details SET u_pass=?,u_updated_at=NOW() WHERE u_id=?',[await hashPassword(password),user.u_id]);
         if(user.device_id && user.device_id!==device) return bad(res,'Login is restricted to the first device used',403);
         if(!user.device_id) await query('UPDATE user_details SET device_id=? WHERE u_id=?',[device,user.u_id]);
         const roles=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[user.u_id]);

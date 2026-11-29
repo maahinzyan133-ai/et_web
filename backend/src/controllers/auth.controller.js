@@ -1,23 +1,44 @@
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import { query } from "../config/database.js";
+
+export const isLegacyMd5Hash = hash => /^[a-f0-9]{32}$/i.test(String(hash || ""));
+
+export async function verifyPassword(password, storedHash) {
+  const hash = String(storedHash || "");
+  const value = String(password);
+  if (/^\$2[aby]\$\d\d\$/.test(hash)) {
+    return bcrypt.compare(value, hash.replace(/^\$2y\$/, "$2b$"));
+  }
+  if (!isLegacyMd5Hash(hash)) return false;
+  const actual = Buffer.from(crypto.createHash("md5").update(value).digest("hex"), "hex");
+  const expected = Buffer.from(hash, "hex");
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+export function hashPassword(password) {
+  return bcrypt.hash(String(password), 12);
+}
 
 export async function login(req,res,next) {
   try {
     const {u_identify,u_pass} = req.body || {};
     if (!u_identify || !u_pass) return res.status(400).json({status:"error",message:"u_identify and u_pass are required",data:null,token:null});
-    // Compatibility with legacy accounts that still store MD5 passwords.
-    // Plan a password_hash migration; do not use MD5 for newly created accounts.
-    const md5 = crypto.createHash("md5").update(String(u_pass).trim()).digest("hex");
     const users = await query(
       `SELECT ud.*, ar.role_id FROM user_details ud
        LEFT JOIN assigned_role ar ON ud.u_id=ar.u_id AND ar.ass_role_del=0
-       WHERE (ud.u_email=? OR ud.u_mob=?) AND ud.u_pass=?
+       WHERE (ud.u_email=? OR ud.u_mob=?) AND COALESCE(ud.u_is_del,0)=0
        ORDER BY ar.ass_role_created_at DESC LIMIT 1`,
-      [String(u_identify).trim(),String(u_identify).trim(),md5]
+      [String(u_identify).trim(),String(u_identify).trim()]
     );
-    if (!users.length) return res.status(401).json({status:"error",message:"Invalid login credentials",data:null,token:null});
+    if (!users.length || !await verifyPassword(String(u_pass).trim(), users[0].u_pass)) {
+      return res.status(401).json({status:"error",message:"Invalid login credentials",data:null,token:null});
+    }
     const u=users[0];
     if (Number(u.u_active)===0) return res.status(403).json({status:"error",message:"You are deactivated! Contact admin.",data:null,token:null});
+    if (isLegacyMd5Hash(u.u_pass)) {
+      await query("UPDATE user_details SET u_pass=?,u_updated_at=NOW() WHERE u_id=?",[await hashPassword(String(u_pass).trim()),u.u_id]);
+    }
     const token=crypto.randomBytes(32).toString("hex");
     await query("INSERT INTO tokens (user_id,token,created_at,expires_at) VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY))",[u.u_id,token]);
     res.json({status:"success",message:"Login successful",data:{
@@ -41,9 +62,8 @@ export async function changePassword(req,res,next) {
     const newPassword=String(req.body?.new_password||"");
     if(!currentPassword||newPassword.length<8) return res.status(400).json({status:"error",message:"Current password and a new password of at least 8 characters are required"});
     const users=await query("SELECT u_pass FROM user_details WHERE u_id=? LIMIT 1",[req.user.id]);
-    const currentHash=crypto.createHash("md5").update(currentPassword).digest("hex");
-    if(!users.length||users[0].u_pass!==currentHash) return res.status(400).json({status:"error",message:"Current password is incorrect"});
-    const newHash=crypto.createHash("md5").update(newPassword).digest("hex");
+    if(!users.length||!await verifyPassword(currentPassword,users[0].u_pass)) return res.status(400).json({status:"error",message:"Current password is incorrect"});
+    const newHash=await hashPassword(newPassword);
     await query("UPDATE user_details SET u_pass=?,u_updated_at=NOW() WHERE u_id=?",[newHash,req.user.id]);
     res.json({status:"success",message:"Password changed successfully"});
   } catch(error) {
