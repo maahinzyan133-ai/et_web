@@ -42,4 +42,4 @@ The application uses React, Express, and MySQL only. There is no PHP runtime or 
 
 After importing the schema, edit the four values at the top of [`backend/database/create-admin.sql`](backend/database/create-admin.sql), then run that script once against the selected database. It creates or updates the account and assigns role ID `1` (`Admin`). Sign in with the email and password you entered.
 
-The current API still checks legacy MD5 password hashes, so the script uses `MD5()` for compatibility. MD5 is not safe for production password storage; migrate the login and user-creation flows to a modern password hash before deploying with real accounts.
+The API accepts existing MD5 and bcrypt password hashes. It upgrades MD5 hashes to bcrypt after a successful login, and new accounts/password changes use bcrypt. The bootstrap SQL uses `MD5()` only for first-admin setup; that hash is upgraded at the first successful login.
