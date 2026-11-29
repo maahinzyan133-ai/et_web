@@ -34,7 +34,7 @@ Vite proxies `/api` requests to Express on port 3001. Run `npm run check` inside
 
 ## Production
 
-Build the UI with `npm run build` inside `frontend/`, then run `npm start` inside `backend/`. Express serves the built files from `frontend/dist`.
+Run `npm run build` inside `backend/` to build the UI in `frontend/dist` and syntax-check the API, then run `npm start` inside `backend/`. The deployment must include `backend/` and `frontend/` as sibling directories.
 
 The notifications module was removed. Legacy `.php` suffixes remain only as API URL aliases; no PHP runtime is required. Password-recovery OTP requires an email provider and currently returns `501`.
 

@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Run `npm run check` to syntax-check the backend. `GET /api/health` checks the MySQL connection. Production mode serves the built frontend from `../frontend/dist`.
+Run `npm run check` to syntax-check the backend. For production, run `npm run build` to build the sibling `../frontend` into `../frontend/dist` and check the API, then run `npm start`. The deployment must include both `backend/` and `frontend/` as sibling directories. `GET /api/health` checks the MySQL connection.
 
 The schema in `database/schema.sql` is inferred, not a verified copy of the production schema. Test endpoints against a restored database before production use. Legacy `.php` suffixes are API URL aliases only; no PHP runtime is required.
 
