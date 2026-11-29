@@ -1,0 +1,375 @@
+import { query } from '../config/database.js';
+
+const pick = (obj, ...keys) => { for (const k of keys) if (obj?.[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k]; return null; };
+const uid = req => Number(req.user?.id || pick(req.body,'u_id','user_id') || pick(req.query,'u_id','user_id'));
+const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+const text = v => v == null ? null : String(v).trim();
+const ok = (res,data,message='Success') => res.json({success:true,status:'success',message,data});
+const bad = (res,message='Invalid request',status=400) => res.status(status).json({success:false,status:'error',message});
+const adminCheck = async req => {
+  const rows=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[uid(req)]);
+  return Number(rows[0]?.role_id)===1;
+};
+
+// Compatibility controller: PHP endpoint names remain as URL aliases only. All implementation is JavaScript.
+export async function legacyEndpoint(req,res,next){
+  const ep=req.path.split('/').pop().replace(/\.php$/i,'');
+  const b={...(req.query||{}),...(req.body||{})};
+  const me=uid(req);
+  try {
+    switch(ep){
+      case 'profile_image_handler': {
+        const target=num(pick(b,'user_id','u_id'))||me; if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const rows=await query('SELECT u_pro_img FROM user_details WHERE u_id=? AND COALESCE(u_is_del,0)=0',[target]);
+        if(!rows.length) return bad(res,'No user found with the given ID',404);
+        return rows[0].u_pro_img?res.json({u_pro_img:rows[0].u_pro_img}):res.json({message:'No profile image found for the given user ID'});
+      }
+      case 'get_user_details': case 'get_employees': case 'user_details': case 'user_details_map_view': case 'user_form': {
+        if (ep==='user_details' && b.u_id && !await adminCheck(req) && Number(b.u_id)!==me) return bad(res,'Forbidden',403);
+        const id=num(pick(b,'u_id','user_id'));
+        const rows=id?await query('SELECT u_id,user_id,u_fname,u_mname,u_lname,u_gender,u_email,u_mob,u_city,u_state,u_country,u_zip_code,u_street_addr,u_organization,u_pro_img,u_cv,u_active FROM user_details WHERE u_id=? AND COALESCE(u_is_del,0)=0',[id]):await query('SELECT u_id,user_id,u_fname,u_mname,u_lname,u_email,u_mob,u_city,u_state,u_country,u_active FROM user_details WHERE COALESCE(u_is_del,0)=0 ORDER BY u_id DESC LIMIT 500');
+        return ok(res,rows,'User details fetched');
+      }
+      case 'get_all_user_ids': {
+        const rows=await query('SELECT u_id,user_id FROM user_details WHERE COALESCE(u_is_del,0)=0 ORDER BY u_id'); return ok(res,rows);
+      }
+      case 'user_count': {
+        const rows=await query('SELECT COUNT(*) AS user_count FROM user_details WHERE COALESCE(u_is_del,0)=0'); return ok(res,rows[0]);
+      }
+      case 'user_roles': case 'user_role_fetcher': {
+        const rows=await query('SELECT role_id,role_name,role_parent,role_active FROM user_role WHERE COALESCE(role_is_del,0)=0 ORDER BY role_name'); return ok(res,rows);
+      }
+      case 'role_form': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'role_id')), name=text(pick(b,'role_name')); if(!id||!name) return bad(res,'role_id and role_name are required');
+        const exists=await query('SELECT role_id FROM user_role WHERE role_id=?',[id]);
+        if(exists.length) await query('UPDATE user_role SET role_name=?,role_parent=?,updated_at=NOW(),role_active=?,role_is_del=? WHERE role_id=?',[name,num(pick(b,'role_parent'))||0,num(pick(b,'role_active'))??1,num(pick(b,'role_is_del'))||0,id]);
+        else await query('INSERT INTO user_role (role_id,role_name,role_parent,created_at,updated_at,role_active,role_is_del) VALUES (?,?,?,NOW(),NOW(),?,?)',[id,name,num(pick(b,'role_parent'))||0,num(pick(b,'role_active'))??1,num(pick(b,'role_is_del'))||0]);
+        return ok(res,{role_id:id},'Role saved');
+      }
+      case 'user_save': case 'add_users': case 'user_form_save': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const files=req.files||[];
+        const profileImage=files.find(file=>file.fieldname==='profile_image');
+        const cv=files.find(file=>file.fieldname==='cv');
+        const id=num(pick(b,'u_id')||req.params?.id);
+        const fields=['u_fname','u_mname','u_lname','u_email','u_mob','u_city','u_state','u_country','u_organization','u_pro_img','u_cv','u_active'];
+        if(id){
+          Object.assign(b,{
+            u_fname:pick(b,'u_fname','first_name'),
+            u_mname:pick(b,'u_mname','middle_name'),
+            u_lname:pick(b,'u_lname','last_name'),
+            u_email:pick(b,'u_email','email'),
+            u_mob:pick(b,'u_mob','mobile'),
+            u_pro_img:profileImage?`uploads/${profileImage.filename}`:pick(b,'u_pro_img','profile_image'),
+            u_cv:cv?`uploads/${cv.filename}`:pick(b,'u_cv','cv'),
+          });
+          const sets=fields.filter(k=>b[k]!==undefined).map(k=>`${k}=?`); const vals=fields.filter(k=>b[k]!==undefined).map(k=>b[k]);
+          if(sets.length){await query(`UPDATE user_details SET ${sets.join(',')},u_updated_at=NOW() WHERE u_id=?`,[...vals,id]);}
+          const role=num(pick(b,'role_id')); if(role){await query('INSERT INTO assigned_role (u_id,role_id,ass_role_del,ass_role_created_at) VALUES (?,?,0,NOW()) ON DUPLICATE KEY UPDATE role_id=VALUES(role_id),ass_role_del=0',[id,role]);}
+          return ok(res,{u_id:id},'User updated');
+        }
+        const userId=text(pick(b,'user_id'));
+        const firstName=text(pick(b,'u_fname','first_name'));
+        const email=text(pick(b,'u_email','email'));
+        const pass=text(b.u_pass||b.password);
+        if(!userId||!firstName||!email||!pass) return bad(res,'user_id, first_name, email and password are required');
+        Object.assign(b,{
+          u_mname:pick(b,'u_mname','middle_name')||'',
+          u_lname:pick(b,'u_lname','last_name')||'',
+          u_email:email,
+          u_mob:pick(b,'u_mob','mobile')||null,
+          u_gender:pick(b,'u_gender','gender')||null,
+          u_city:pick(b,'u_city','city')||null,
+          u_state:pick(b,'u_state','state')||null,
+          u_country:pick(b,'u_country','country')||null,
+          u_pro_img:profileImage?`uploads/${profileImage.filename}`:null,
+          u_cv:cv?`uploads/${cv.filename}`:null,
+        });
+        const crypto=await import('node:crypto'); const hashed=crypto.createHash('md5').update(pass).digest('hex');
+        const result=await query('INSERT INTO user_details (user_id,u_fname,u_mname,u_lname,u_email,u_mob,u_pass,u_gender,u_city,u_state,u_country,u_organization,u_pro_img,u_cv,u_active,u_is_del,u_created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,NOW())',[userId,firstName,b.u_mname,b.u_lname,email,b.u_mob,hashed,b.u_gender,b.u_city,b.u_state,b.u_country,pick(b,'u_organization','organization'),b.u_pro_img,b.u_cv,Number(pick(b,'u_active','active')??1)]);
+        let role=num(pick(b,'role_id'));
+        const roleName=text(pick(b,'role_name'));
+        if(!role&&roleName){const roles=await query('SELECT role_id FROM user_role WHERE role_name=? AND COALESCE(role_is_del,0)=0 LIMIT 1',[roleName]);role=Number(roles[0]?.role_id)||null;}
+        if(role) await query('INSERT INTO assigned_role (u_id,role_id,ass_role_del,ass_role_created_at) VALUES (?,?,0,NOW())',[result.insertId,role]);
+        return ok(res,{u_id:result.insertId},'User created');
+      }
+      case 'user_delete': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'u_id','user_id')); if(!id) return bad(res,'u_id is required');
+        await query('UPDATE user_details SET u_is_del=1,u_updated_at=NOW() WHERE u_id=?',[id]); return ok(res,{u_id:id},'User deactivated');
+      }
+      case 'active_status': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const rows=await query(`SELECT ud.u_id,ud.user_id,ud.u_fname,ud.u_mname,ud.u_lname,ud.u_gender,ud.u_email,ud.u_mob,ud.u_cv,ud.u_created_at,ud.u_updated_at,ud.u_active,ad.is_logged_out,ad.login_timestamp AS most_recent_login FROM user_details ud INNER JOIN attendance_details ad ON ad.user_id=ud.u_id AND ad.login_timestamp=(SELECT MAX(ad2.login_timestamp) FROM attendance_details ad2 WHERE ad2.user_id=ad.user_id) WHERE COALESCE(ud.u_is_del,0)=0 ORDER BY ad.login_timestamp DESC`); return ok(res,rows);
+      }
+      case 'toggle_user_status': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'u_id','user_id')); if(!id) return bad(res,'u_id is required');
+        const status=Number(pick(b,'u_active','status'))?1:0; await query('UPDATE user_details SET u_active=?,u_updated_at=NOW() WHERE u_id=?',[status,id]); return ok(res,{u_id:id,u_active:status},'User status updated');
+      }
+      case 'update_user_role': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'u_id','user_id')), role=num(pick(b,'role_id')); if(!id||!role) return bad(res,'u_id and role_id are required');
+        await query('INSERT INTO assigned_role (u_id,role_id,ass_role_del,ass_role_created_at) VALUES (?,?,0,NOW()) ON DUPLICATE KEY UPDATE role_id=VALUES(role_id),ass_role_del=0',[id,role]); return ok(res,{u_id:id,role_id:role},'Role updated');
+      }
+      case 'update_profile': case 'profile_user_info_changer': {
+        const fields=['u_email','u_mob','u_street_addr','u_city','u_state','u_country','u_zip_code','u_pro_img'];
+        const sets=fields.filter(k=>b[k]!==undefined).map(k=>`${k}=?`), vals=fields.filter(k=>b[k]!==undefined).map(k=>b[k]);
+        if(!sets.length) return bad(res,'No profile fields supplied');
+        await query(`UPDATE user_details SET ${sets.join(',')},u_updated_at=NOW() WHERE u_id=?`,[...vals,me]); return ok(res,{u_id:me},'Profile updated');
+      }
+      case 'get_user_projects': case 'get_project_details': case 'users_under_project': case 'project_role_fetcher': {
+        const project=num(pick(b,'project_id','expense_type_id'));
+        if(ep==='project_role_fetcher') return ok(res,await query('SELECT proj_role_id,role_name,role_id FROM project_roles ORDER BY role_name'));
+        if(!project){const rows=await query('SELECT expense_type_id AS project_id,expense_type_name AS project_name,expense_type_is_active FROM expense_types ORDER BY expense_type_name');return ok(res,rows);}
+        const rows=await query(`SELECT pa.*,et.expense_type_name AS project_name,ud.u_fname,ud.u_lname,pr.role_name FROM project_assignments pa LEFT JOIN expense_types et ON et.expense_type_id=pa.expense_type_id LEFT JOIN user_details ud ON ud.u_id=pa.u_id LEFT JOIN project_roles pr ON pr.proj_role_id=pa.proj_role_id WHERE pa.expense_type_id=? ORDER BY ud.u_fname`,[project]); return ok(res,rows);
+      }
+      case 'add_project': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const name=text(pick(b,'project_name','expense_type_name')); if(!name) return bad(res,'project_name is required');
+        const r=await query('INSERT INTO expense_types (expense_type_name,created_by,expense_type_is_active) VALUES (?,?,1)',[name,me]);
+        const employees=Array.isArray(b.assigned_employees)?b.assigned_employees:[];
+        for(const employee of employees){
+          const employeeId=num(employee.u_id||employee.user_id); const roleName=text(employee.role||employee.role_name);
+          if(!employeeId) continue;
+          let roleId=null;
+          if(roleName){const roles=await query('SELECT proj_role_id FROM project_roles WHERE role_name=? LIMIT 1',[roleName]);
+            if(roles.length) roleId=roles[0].proj_role_id; else {const role=await query('INSERT INTO project_roles (role_name) VALUES (?)',[roleName]);roleId=role.insertId;}}
+          await query('INSERT INTO project_assignments (expense_type_id,u_id,role_id,proj_role_id,assigned_by) VALUES (?,?,?,?,?)',[r.insertId,employeeId,roleId,roleId,me]);
+        }
+        return ok(res,{project_id:r.insertId,project_name:name,assigned_count:employees.length},'Project created');
+      }
+      case 'expense_types': case 'expense_types_fetcher': case 'get_expense_types': {
+        if(req.method==='POST'){
+          if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+          const name=text(pick(b,'expense_type_name')); if(!name) return bad(res,'expense_type_name is required');
+          const r=await query('INSERT INTO expense_types (expense_type_name,created_by,expense_type_is_active) VALUES (?,?,1)',[name,me]); return ok(res,{id:r.insertId},'Expense type created');
+        }
+        if(req.method==='PUT'){
+          if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+          const id=num(pick(b,'expense_type_id')); if(!id) return bad(res,'expense_type_id is required');
+          await query('UPDATE expense_types SET expense_type_name=COALESCE(?,expense_type_name),expense_type_is_active=COALESCE(?,expense_type_is_active),expense_type_updated_at=NOW() WHERE expense_type_id=?',[text(b.expense_type_name),b.expense_type_is_active===undefined?null:Number(b.expense_type_is_active),id]); return ok(res,{expense_type_id:id},'Expense type updated');
+        }
+        const rows=await query('SELECT expense_type_id,expense_type_name,expense_type_is_active FROM expense_types WHERE COALESCE(expense_type_is_active,1)=1 ORDER BY expense_type_name'); return ok(res,rows);
+      }
+      case 'fetchattendance': case 'fetchAttendance': case 'mobile_fetchattendance': case 'attendance_under_user': case 'user_attendance': case 'userattendance': case 'view-attendance-report': case 'attendance_in_range': case 'attendance_details_downloader': {
+        const target=num(pick(b,'u_id','user_id'))||me; if(target!==me && !await adminCheck(req)) return bad(res,'Forbidden',403);
+        const from=text(pick(b,'from_date','start_date','date_from')), to=text(pick(b,'to_date','end_date','date_to'));
+        let sql='SELECT * FROM attendance_details WHERE user_id=?'; const args=[target];
+        if(from){sql+=' AND DATE(login_timestamp)>=?';args.push(from);} if(to){sql+=' AND DATE(login_timestamp)<=?';args.push(to);}
+        sql+=' ORDER BY login_timestamp DESC LIMIT 1000'; const rows=await query(sql,args);
+        const holidays=await query('SELECT holiday_date,holiday_name FROM holidays ORDER BY holiday_date'); return ok(res,{attendance:rows,holidays});
+      }
+      case 'track-user': {
+        const roleName=text(pick(b,'role_name')); if(!roleName) return bad(res,'role_name is required');
+        const rows=await query('SELECT ur.role_id,ur.role_name,ad.attn_id FROM user_role ur LEFT JOIN assigned_role ar ON ur.role_id=ar.role_id LEFT JOIN user_details ud ON ar.u_id=ud.u_id LEFT JOIN attendance_details ad ON ud.user_id=ad.user_id WHERE ur.role_name=?',[roleName]); return ok(res,rows);
+      }
+      case 'my-leaves': case 'all-leaves': case 'manage_leaves': {
+        const isAdmin=await adminCheck(req); const target=isAdmin&&b.u_id?num(b.u_id):me;
+        const rows=await query(`SELECT l.*,u.u_fname,u.u_mname,u.u_lname FROM leave_track_details l LEFT JOIN user_details u ON u.u_id=l.leave_track_created_by ${isAdmin&&ep!=='my-leaves'?'':'WHERE l.leave_track_created_by=?'} ORDER BY l.leave_track_created_at DESC LIMIT 500`,isAdmin&&ep!=='my-leaves'?[]:[target]); return ok(res,rows);
+      }
+      case 'add_leaves': case 'add-leaves1': case 'submit-leave': case 'leave-api': {
+        const title=text(pick(b,'leave_title','title','leave_type')); const from=text(pick(b,'leave_from_date','from_date','start_date')); const to=text(pick(b,'leave_to_date','to_date','end_date'));
+        if(!title||!from||!to) return bad(res,'leave_title, leave_from_date and leave_to_date are required');
+        const r=await query('INSERT INTO leave_track_details (leave_title,leave_ground,leave_from_date,leave_to_date,leave_comment,leave_track_submitted_to,leave_track_created_by,leave_track_status,leave_track_created_at) VALUES (?,?,?,?,?,?,?,\'pending\',NOW())',[title,text(pick(b,'leave_ground','reason'))||'',from,to,text(pick(b,'leave_comment','comment'))||'',num(pick(b,'leave_track_submitted_to','submitted_to')),me]);
+        const docs=Array.isArray(b.documents)?b.documents:[];
+        const files=req.files||[];
+        for(const doc of docs) await query('INSERT INTO leave_track_documents (leave_id,doc_name,doc_file_url,doc_file_created_at) VALUES (?,?,?,NOW())',[r.insertId,text(doc.doc_name||doc.name)||'attachment',text(doc.doc_file_url||doc.url)||'']);
+        for(const file of files) await query('INSERT INTO leave_track_documents (leave_id,doc_name,doc_file_url,doc_file_created_at) VALUES (?,?,?,NOW())',[r.insertId,file.originalname,`uploads/${file.filename}`]);
+        return ok(res,{leave_id:r.insertId,documents_saved:docs.length+files.length},'Leave request submitted');
+      }
+      case 'approve_reject_leaves': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'leave_id')); const status=text(pick(b,'leave_track_status','status')); if(!id||!['approved','rejected','pending'].includes((status||'').toLowerCase())) return bad(res,'leave_id and valid status are required');
+        await query('UPDATE leave_track_details SET leave_track_status=?,leave_track_approved_rejected_by=?,leave_track_approved_rejected_at=NOW(),leave_track_updated_at=NOW() WHERE leave_id=?',[status,me,id]); return ok(res,{leave_id:id,status},'Leave request updated');
+      }
+      case 'my-expenses': case 'all-expense': case 'all-expenses': case 'manage_expense': case 'expense_report': {
+        const isAdmin=await adminCheck(req); const target=isAdmin&&b.u_id?num(b.u_id):me;
+        const rows=await query(`SELECT e.*,u.u_fname,u.u_lname FROM expense_track_details e LEFT JOIN user_details u ON u.u_id=e.expense_track_created_by ${isAdmin&&ep!=='my-expenses'?'':'WHERE e.expense_track_created_by=?'} ORDER BY e.expense_track_created_at DESC LIMIT 500`,isAdmin&&ep!=='my-expenses'?[]:[target]); return ok(res,rows);
+      }
+      case 'add_expense': {
+        const title=text(pick(b,'expense_track_title','title')); const amount=num(pick(b,'expense_total_amount','amount','expense_amount'));
+        if(!title||amount===null) return bad(res,'expense_track_title and expense_total_amount are required');
+        const r=await query('INSERT INTO expense_track_details (expense_track_parent_id,expense_track_root_id,expense_track_title,expense_type_id,expense_total_amount,expense_track_app_rej_remarks,expense_track_created_by,expense_track_submitted_to,expense_track_status,expense_track_created_at) VALUES (0,0,?,?,?,?,?,?,\'pending\',NOW())',[title,num(pick(b,'expense_type_id')),amount,text(pick(b,'expense_track_app_rej_remarks','remarks')),me,num(pick(b,'expense_track_submitted_to','submitted_to'))]);
+        await query('UPDATE expense_track_details SET expense_track_id=?,expense_track_root_id=? WHERE id=?',[r.insertId,r.insertId,r.insertId]);
+        let items=Array.isArray(b.items)?b.items:[];
+        if(!items.length&&b.details){
+          try { items=JSON.parse(b.details); } catch { return bad(res,'details must contain valid JSON'); }
+        }
+        if(!Array.isArray(items)) return bad(res,'details must be an array');
+        const files=req.files||[];
+        for(const [index,item] of items.entries()){
+          const productImage=files.find(file=>file.fieldname===`product_image_${index}`);
+          const bill=files.find(file=>file.fieldname===`bill_file_${index}`);
+          await query('INSERT INTO expense_details (expense_track_id,expense_head_id,expense_product_name,expense_product_qty,expense_product_unit,expense_product_desc,expense_product_photo_path,expense_product_bill_photo_path,expense_product_sl_no,expense_product_amount,expense_bill_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',[r.insertId,num(item.expense_head_id),text(item.expense_product_name),num(item.expense_product_qty),text(item.expense_product_unit),text(item.expense_product_desc),productImage?`uploads/${productImage.filename}`:text(item.expense_product_photo_path),bill?`uploads/${bill.filename}`:text(item.expense_product_bill_photo_path),text(item.expense_product_sl_no),num(item.expense_product_amount),text(item.expense_bill_date)]);
+        }
+        return ok(res,{expense_track_id:r.insertId},'Expense submitted');
+      }
+      case 'approve_reject_expense': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'expense_track_id','id')); const status=text(pick(b,'expense_track_status','status')); if(!id||!status) return bad(res,'expense_track_id and status are required');
+        await query('UPDATE expense_track_details SET expense_track_status=?,expense_track_approved_rejected_by=?,expense_track_approved_rejected_at=NOW(),expense_track_app_rej_remarks=?,expense_track_updated_at=NOW() WHERE expense_track_id=?',[status,me,text(pick(b,'remarks','expense_track_app_rej_remarks'))||'',id]); return ok(res,{expense_track_id:id,status},'Expense updated');
+      }
+      case 'my-requisitions': case 'all-requisition': case 'manage_requisitions': {
+        const isAdmin=await adminCheck(req); const rows=await query(`SELECT r.*,u.u_fname,u.u_lname FROM expense_requisition_details r LEFT JOIN user_details u ON u.u_id=r.requisition_created_by ${isAdmin&&ep!=='my-requisitions'?'':'WHERE r.requisition_created_by=?'} ORDER BY r.requisition_created_at DESC LIMIT 500`,isAdmin&&ep!=='my-requisitions'?[]:[me]); return ok(res,rows);
+      }
+      case 'add_requisition': {
+        const title=text(pick(b,'requisition_title','title')); const amount=num(pick(b,'requisition_req_amount','amount')); if(!title||amount===null) return bad(res,'requisition_title and requisition_req_amount are required');
+        const r=await query('INSERT INTO expense_requisition_details (requisition_title,requisition_desc,requisition_req_amount,requisition_submitted_to,requisition_created_by,requisition_created_at,requisition_status,requisition_create_lat,requisition_create_long,requisition_date,requisition_root_id) VALUES (?,?,?,?,?,NOW(),NULL,?,?,CURDATE(),0)',[title,text(pick(b,'requisition_desc','description'))||'',amount,num(pick(b,'requisition_submitted_to','submitted_to')),me,num(pick(b,'latitude','lat')),num(pick(b,'longitude','long'))]);
+        await query('UPDATE expense_requisition_details SET requisition_id=?,requisition_root_id=? WHERE id=?',[r.insertId,r.insertId,r.insertId]); return ok(res,{requisition_id:r.insertId},'Requisition submitted');
+      }
+      case 'approve_reject_requisitions': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const id=num(pick(b,'requisition_id','id')); const status=text(pick(b,'requisition_status','status')); if(!id||!status) return bad(res,'requisition_id and status are required');
+        await query('UPDATE expense_requisition_details SET requisition_status=?,requisition_approved_rejected_by=?,requisition_approved_rejected_at=NOW(),requisition_updated_at=NOW(),requisition_app_amount=? WHERE requisition_id=?',[status,me,num(pick(b,'requisition_app_amount','approved_amount'))||0,id]); return ok(res,{requisition_id:id,status},'Requisition updated');
+      }
+      case 'add_work_report': {
+        const description=text(pick(b,'work_report_description','description','work_description')); if(!description) return bad(res,'work_report_description is required');
+        const r=await query('INSERT INTO work_reports (u_id,user_id,work_report_created_by,work_report_date,date,work_report_title,project_name,work_report_description,work_details,work_report_created_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,NOW(),NOW())',[me,me,me,text(pick(b,'work_report_date','report_date'))||new Date().toISOString().slice(0,10),text(pick(b,'date','work_report_date'))||new Date().toISOString().slice(0,10),text(pick(b,'work_report_title','title'))||'',text(pick(b,'project_name'))||'',description,description]); return ok(res,{report_id:r.insertId},'Work report saved');
+      }
+      case 'get_my_work_reports': case 'get_all_work_reports': {
+        const isAdmin=ep==='get_all_work_reports'&&await adminCheck(req); const rows=await query(`SELECT w.*,u.u_fname,u.u_lname FROM work_reports w LEFT JOIN user_details u ON u.u_id=w.work_report_created_by ${isAdmin?'':'WHERE w.user_id=?'} ORDER BY w.work_report_date DESC LIMIT 500`,isAdmin?[]:[me]); return ok(res,rows);
+      }
+      case 'device_id': {
+        const identify=text(pick(b,'u_identify')), password=text(pick(b,'u_pass')), device=text(pick(b,'device_id'));
+        if(!identify||!password||!device) return bad(res,'u_identify, u_pass and device_id are required');
+        const crypto=await import('node:crypto'); const hash=crypto.createHash('md5').update(password).digest('hex');
+        const users=await query('SELECT * FROM user_details WHERE (u_email=? OR u_mob=?) AND u_pass=? LIMIT 1',[identify,identify,hash]);
+        if(!users.length) return bad(res,'Invalid login credentials',401);
+        const user=users[0]; if(Number(user.u_active)===0) return bad(res,'You are deactivated',403);
+        if(user.device_id && user.device_id!==device) return bad(res,'Login is restricted to the first device used',403);
+        if(!user.device_id) await query('UPDATE user_details SET device_id=? WHERE u_id=?',[device,user.u_id]);
+        const roles=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[user.u_id]);
+        return res.json({status:'success',message:'Login successful',data:{userid:user.u_id,useremail:user.u_email,usermob:user.u_mob,userfullname:[user.u_fname,user.u_mname,user.u_lname].filter(Boolean).join(' '),user_city:user.u_city,user_state:user.u_state,user_country:user.u_country,user_zip_code:user.u_zip_code,user_street_address:user.u_street_addr,role_id:roles[0]?.role_id||null,device_id:device}});
+      }
+      case 'guest_login': {
+        const id=num(pick(b,'u_id')), device=text(pick(b,'device_id')); if(!id||!device) return bad(res,'u_id and device_id are required');
+        const rows=await query('SELECT device_detail FROM user_details WHERE u_id=? LIMIT 1',[id]); if(!rows.length) return bad(res,'User not found',404);
+        const old=rows[0].device_detail; if(!old){await query('UPDATE user_details SET device_detail=? WHERE u_id=?',[device,id]);return ok(res,{u_id:id},'Device registered successfully');}
+        if(old===device) return ok(res,{u_id:id},'Device match'); return bad(res,'Device mismatch',403);
+      }
+      case 'device_auth': {
+        const id=num(pick(b,'u_id')); const imei=text(pick(b,'IMEI')); const mac=text(pick(b,'mac_address'));
+        if(!id||!imei||!mac) return bad(res,'u_id, IMEI and mac_address are required');
+        if(!/^\d{15}$/.test(imei)) return bad(res,'Invalid IMEI'); if(!/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/.test(mac)) return bad(res,'Invalid MAC address');
+        const crypto=await import('node:crypto'); const hash=crypto.createHash('md5').update(imei+mac).digest('hex');
+        const rows=await query('SELECT device_detail FROM user_details WHERE u_id=?',[id]); if(!rows.length) return bad(res,'User not found',404);
+        const old=rows[0].device_detail; if(!old){await query('UPDATE user_details SET device_detail=? WHERE u_id=?',[hash,id]);return res.json({message:'Device_Registered'});}
+        if(old===hash) return res.json({message:'Match_Found'}); return res.status(403).json({message:'User_Already_Has_Registered_Device'});
+      }
+      case 'new_device_request': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        if(text(b.action)==='accept') await query('UPDATE user_details SET new_device_request=0 WHERE new_device_request=1');
+        const rows=await query('SELECT u_id,new_device_request FROM user_details ORDER BY u_id'); return ok(res,rows,'Device requests fetched');
+      }
+      case 'admin_analytics': case 'fetch_analytics': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const [users]=await query('SELECT COUNT(*) total FROM user_details WHERE COALESCE(u_is_del,0)=0');
+        const [attendance]=await query('SELECT COUNT(*) total FROM attendance_details WHERE DATE(login_timestamp)=CURDATE()');
+        const [leaves]=await query("SELECT COUNT(*) total FROM leave_track_details WHERE LOWER(COALESCE(leave_track_status,'pending'))='pending'");
+        const [expenses]=await query("SELECT COUNT(*) total FROM expense_track_details WHERE LOWER(COALESCE(expense_track_status,'pending'))='pending'");
+        return ok(res,{users:users.total,attendance_today:attendance.total,pending_leaves:leaves.total,pending_expenses:expenses.total});
+      }
+      case 'cash_calculator': {
+        const target=num(pick(b,'user_id','u_id'))||me; if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const month=text(pick(b,'date'))||new Date().toISOString().slice(0,7); if(!/^\d{4}-\d{2}$/.test(month)) return bad(res,'Invalid date format. Use YYYY-MM');
+        const [credit]=await query("SELECT COALESCE(SUM(requisition_app_amount),0) AS amount FROM expense_requisition_details WHERE requisition_created_by=? AND requisition_approved_rejected_by IS NOT NULL AND requisition_status IN ('1','2')",[target]);
+        const [requestedDebit]=await query("SELECT COALESCE(SUM(expense_total_amount),0) AS amount FROM expense_track_details WHERE expense_track_created_by<>? AND expense_track_approved_rejected_by=? AND expense_track_status IN ('1')",[target,target]);
+        const [debit]=await query("SELECT COALESCE(SUM(expense_total_amount),0) AS amount FROM expense_track_details WHERE expense_track_created_by=? AND expense_track_approved_rejected_by IS NOT NULL AND expense_track_status IN ('1')",[target]);
+        const [monthlyExpense]=await query("SELECT COALESCE(SUM(expense_total_amount),0) AS amount FROM expense_track_details WHERE expense_track_created_by=? AND expense_track_approved_rejected_by IS NOT NULL AND expense_track_status IN ('1') AND DATE_FORMAT(expense_track_created_at,'%Y-%m')=?",[target,month]);
+        const [monthlyExpenseRequests]=await query("SELECT COALESCE(SUM(expense_total_amount),0) AS amount FROM expense_track_details WHERE expense_track_approved_rejected_by=? AND expense_track_approved_rejected_by IS NOT NULL AND expense_track_status IN ('1') AND DATE_FORMAT(expense_track_created_at,'%Y-%m')=?",[target,month]);
+        const [monthlyRequisitions]=await query("SELECT COALESCE(SUM(requisition_app_amount),0) AS amount FROM expense_requisition_details WHERE requisition_approved_rejected_by=? AND requisition_approved_rejected_by IS NOT NULL AND requisition_status IN ('1','2')",[target]);
+        const creditAmount=Number(credit.amount||0),debitAmount=Number(debit.amount||0),requestedDebitAmount=Number(requestedDebit.amount||0);
+        return res.json({status:200,message:'Success',data:{cash_in_hand:{cash_in_hand:creditAmount-(debitAmount+requestedDebitAmount),details:{credit_amount:creditAmount,debit_amount:debitAmount,req_debit_amount:requestedDebitAmount}},monthly_analytics:{date:month,expense:Number(monthlyExpense.amount||0),expense_requests:Number(monthlyExpenseRequests.amount||0),requisition_requests:Number(monthlyRequisitions.amount||0)}}});
+      }
+      case 'capping_amount_api': {
+        const target=num(pick(b,'u_id','user_id'))||me;
+        if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const rows=await query('SELECT u_id,total_expense_amount FROM userwise_expense_amount WHERE u_id=? LIMIT 1',[target]);
+        if(rows.length) return res.json({success:true,status:'success',data:rows[0],source:'userwise_expense_amount'});
+        const role=await query('SELECT ur.role_id,ur.total_expense_amount FROM assigned_role ar JOIN user_role ur ON ar.role_id=ur.role_id WHERE ar.u_id=? AND ar.ass_role_del=0 AND COALESCE(ur.role_is_del,0)=0 ORDER BY ar.ass_role_created_at DESC LIMIT 1',[target]);
+        if(!role.length) return bad(res,'No expense cap found for user',404);
+        return res.json({success:true,status:'success',data:{u_id:target,total_expense_amount:Number(role[0].total_expense_amount||0)},source:'user_role'});
+      }
+      case 'role_api': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const roleId=num(pick(b,'role_id'));
+        if(!roleId) return bad(res,'role_id is required');
+        const rows=await query('SELECT role_id,role_name,role_parent,role_active,total_expense_amount,created_at,updated_at FROM user_role WHERE role_id=?',[roleId]);
+        if(!rows.length) return bad(res,'Role not found',404);
+        const parent=rows[0].role_parent?await query('SELECT role_name FROM user_role WHERE role_id=?',[rows[0].role_parent]):[];
+        return res.json({success:true,data:{...rows[0],parent_role_name:parent[0]?.role_name||null,total_expense_amount:Number(rows[0].total_expense_amount||0)}});
+      }
+      case 'role_expense_api': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const roleId=num(pick(b,'role_id')),name=text(pick(b,'role_name'));
+        const parent=num(pick(b,'role_parent'));
+        const active=pick(b,'role_active');
+        const amount=pick(b,'total_expense_amount')===null?null:num(pick(b,'total_expense_amount'));
+        if(!roleId) return bad(res,'role_id is required');
+        if(amount!==null&&(amount<0||amount>100000)) return bad(res,'total_expense_amount must be between 0 and 100000');
+        const exists=await query('SELECT role_id FROM user_role WHERE role_id=?',[roleId]);
+        if(!exists.length) {
+          if(!name||parent===null) return bad(res,'New roles require role_name and role_parent');
+          await query('INSERT INTO user_role (role_id,role_name,role_parent,role_active,total_expense_amount) VALUES (?,?,?,?,?)',[roleId,name,parent,active===null?1:Number(active),amount===null?0:amount]);
+        } else {
+          await query('UPDATE user_role SET role_name=COALESCE(?,role_name),role_parent=COALESCE(?,role_parent),role_active=COALESCE(?,role_active),total_expense_amount=COALESCE(?,total_expense_amount),updated_at=NOW() WHERE role_id=?',[name,parent,active===null?null:Number(active),amount,roleId]);
+        }
+        return ok(res,{role_id:roleId},'Role saved');
+      }
+      case 'user_expense_amount_change_api': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const target=num(pick(b,'u_id','user_id'));
+        const amount=num(pick(b,'total_expense_amount'));
+        if(!target||amount===null||amount<0||amount>100000) return bad(res,'Valid user ID and amount between 0 and 100000 are required');
+        await query('INSERT INTO userwise_expense_amount (u_id,total_expense_amount) VALUES (?,?) ON DUPLICATE KEY UPDATE total_expense_amount=VALUES(total_expense_amount)',[target,amount]);
+        return ok(res,{u_id:target,total_expense_amount:amount},'Expense cap updated');
+      }
+      case 'get_project_expense': {
+        const rows=await query(`SELECT p.expense_type_id AS project_id,p.expense_type_name AS project_name,COALESCE(SUM(e.expense_total_amount),0) AS total_expense FROM project_assignments pa JOIN expense_types p ON p.expense_type_id=pa.expense_type_id LEFT JOIN expense_track_details e ON e.expense_type_id=p.expense_type_id WHERE pa.u_id=? GROUP BY p.expense_type_id,p.expense_type_name ORDER BY p.expense_type_name`,[me]);
+        return res.json({status:'success',data:rows});
+      }
+      case 'fetch_punch_location': {
+        const target=num(pick(b,'user_id','u_id'))||me;
+        if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const from=text(pick(b,'startDate','start_date')),to=text(pick(b,'endDate','end_date'));
+        if(!from||!to) return bad(res,'startDate and endDate are required');
+        const rows=await query('SELECT t.u_id,t.attn_id,t.lat,t.`long`,t.timestamp FROM track_user_details t WHERE t.u_id=? AND DATE(t.timestamp) BETWEEN ? AND ? ORDER BY t.timestamp',[target,from,to]);
+        return res.json({status:'success',data:rows});
+      }
+      case 'expense_report_fetcher': {
+        const target=num(pick(b,'user_id','u_id'))||me;
+        if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const from=text(pick(b,'start_date','startDate')),to=text(pick(b,'end_date','endDate'));
+        if(!from||!to) return bad(res,'start_date and end_date are required');
+        const filters=['e.expense_track_created_by=?','DATE(e.expense_track_created_at) BETWEEN ? AND ?'];
+        const args=[target,from,to];
+        const type=num(pick(b,'expense_type_id')); if(type){filters.push('e.expense_type_id=?');args.push(type);}
+        const head=num(pick(b,'expense_head_id')); if(head){filters.push('d.expense_head_id=?');args.push(head);}
+        const rows=await query(`SELECT DISTINCT e.*,d.expense_head_id,h.expense_head_title,t.expense_type_name FROM expense_track_details e LEFT JOIN expense_details d ON d.expense_track_id=e.expense_track_id LEFT JOIN expense_heads h ON h.expense_head_id=d.expense_head_id LEFT JOIN expense_types t ON t.expense_type_id=e.expense_type_id WHERE ${filters.join(' AND ')} ORDER BY e.expense_track_created_at DESC`,args);
+        return res.json({status:'success',data:rows});
+      }
+      case 'requisition_in_range': {
+        const from=text(pick(b,'start_date','startDate')),to=text(pick(b,'end_date','endDate'));
+        if(!from||!to) return bad(res,'start_date and end_date are required');
+        const isAdmin=await adminCheck(req);
+        const ids=Array.isArray(b.userIds)?b.userIds.map(num).filter(Boolean):[];
+        const targetIds=isAdmin&&ids.length?ids:[me];
+        const placeholders=targetIds.map(()=>'?').join(',');
+        const rows=await query(`SELECT * FROM expense_requisition_details WHERE requisition_created_by IN (${placeholders}) AND DATE(requisition_created_at) BETWEEN ? AND ? ORDER BY requisition_created_at DESC`,[...targetIds,from,to]);
+        return res.json({status:'success',data:rows});
+      }
+      case 'expense_report_download': case 'download_expense': case 'expense_details_downloader': case 'download_report': case 'user_report_download': case 'filtered_user_report_download': case 'requisition_report_download': case 'requisition_report': case 'login_logout_plotter': {
+        const table=ep.includes('attendance')||ep==='login_logout_plotter'?'attendance_details':ep.includes('requisition')?'expense_requisition_details':ep.includes('expense')?'expense_track_details':ep.includes('user')?'user_details':'work_reports';
+        const owner=table==='attendance_details'?'user_id':table==='expense_requisition_details'?'requisition_created_by':table==='expense_track_details'?'expense_track_created_by':table==='user_details'?'u_id':'work_report_created_by';
+        const admin=await adminCheck(req); const rows=admin?await query(`SELECT * FROM ${table} ORDER BY 1 DESC LIMIT 2000`):await query(`SELECT * FROM ${table} WHERE ${owner}=? ORDER BY 1 DESC LIMIT 2000`,[me]);
+        res.setHeader('Content-Type','application/json; charset=utf-8'); return ok(res,rows,'Report data generated');
+      }
+      default: return bad(res,`Endpoint ${ep} is not yet mapped to a verified business operation`,501);
+    }
+  } catch(err){
+    if(err.code==='ER_NO_SUCH_TABLE'||err.code==='ER_BAD_FIELD_ERROR') return res.status(503).json({success:false,status:'database_schema_mismatch',message:'Database schema does not match the supplied legacy source. Reconcile backend/database/schema.sql with the live schema.',code:err.code});
+    next(err);
+  }
+}

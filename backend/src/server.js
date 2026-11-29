@@ -1,0 +1,33 @@
+import "dotenv/config";
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import apiRoutes from "./routes/api.routes.js";
+import { pool } from "./config/database.js";
+
+const app = express();
+const here = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(here, "../..");
+const webDist = path.join(projectRoot, "frontend", "dist");
+const allowed = (process.env.CORS_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean);
+app.disable("x-powered-by");
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" }, contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", "https://maps.googleapis.com", "https://maps.gstatic.com"], styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"], imgSrc: ["'self'", "data:", "blob:", "https://maps.googleapis.com", "https://maps.gstatic.com"], connectSrc: ["'self'", "https://maps.googleapis.com", "https://maps.gstatic.com", ...allowed], fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"], objectSrc: ["'none'"], frameAncestors: ["'self'"] } } }));
+app.use(cors({ origin(origin, cb) { if (!origin || allowed.length === 0 || allowed.includes(origin)) return cb(null, true); const err = new Error("Origin not allowed by CORS"); err.status = 403; return cb(err); } }));
+app.use(express.json({ limit: "5mb" }));
+app.use(express.urlencoded({ extended: true, limit: "5mb" }));
+app.use("/uploads", express.static(path.resolve(process.env.UPLOAD_DIR || path.join(projectRoot, "backend/uploads"))));
+app.use("/api/uploads", express.static(path.resolve(process.env.UPLOAD_DIR || path.join(projectRoot, "backend/uploads"))));
+app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
+app.use("/api", apiRoutes);
+app.use(express.static(webDist));
+app.get(/^(?!\/api|\/uploads).*/, (req, res, next) => { res.sendFile(path.join(webDist, "index.html"), err => { if (err) next(); }); });
+app.use((req, res) => res.status(404).json({ status: "error", message: "Route not found", path: req.path }));
+app.use((err, req, res, next) => { if (res.headersSent) return next(err); console.error(err); const status = Number(err.status) || 500; res.status(status).json({ status: "error", message: process.env.NODE_ENV === "production" && status === 500 ? "Internal server error" : err.message }); });
+
+const port = Number(process.env.PORT || 3001);
+app.listen(port, () => console.log(`TrexolyteTech server listening on ${port}`));
+pool.query("SELECT 1").then(() => console.log("MySQL connection: OK")).catch(err => console.error("MySQL connection unavailable; health/dashboard remain available:", err.message));
+export default app;
