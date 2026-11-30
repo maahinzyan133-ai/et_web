@@ -1,14 +1,13 @@
 /* General Resets and Base Styles */
 :root {
-    --primary-color: #6366f1;
-    /* Updated to match my_expense */
-    --primary-light: #e0e7ff;
+    --primary-color: #1b9c8a;
+    --primary-light: #e6f5f2;
     --secondary-color: #475569;
     --text-dark: #1e293b;
     --text-medium: #475569;
-    --bg-light: #f0f4ff;
+    --bg-light: #f0f7f5;
     --bg-card: rgba(255, 255, 255, 0.9);
-    --border-light: rgba(99, 102, 241, 0.2);
+    --border-light: rgba(27, 156, 138, 0.2);
     --success-bg: #d4edda;
     --success-text: #155724;
     --error-bg: #f8d7da;
@@ -22,7 +21,7 @@
     --shadow-md: 0 8px 16px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -4px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 
-    --sidebar-width-desktop: 320px;
+    --sidebar-width-desktop: 260px;
     --sidebar-width-mobile: 85%;
 }
 
@@ -205,7 +204,7 @@ body {
 
 /* Total Amount Summary Card */
 .total-amount-card {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     padding: 1.75rem 2rem;
     border-radius: 16px;
     text-align: center;
@@ -458,7 +457,7 @@ body {
 
 .status-approved {
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.1));
-    color: #6366f1;
+    color: #1b9c8a;
 }
 
 .status-rejected {
