@@ -41,7 +41,6 @@ const Users = () => {
   const [editedUser, setEditedUser] = useState(null);
   const [showAddUserPage, setShowAddUserPage] = useState(false);
   const [showAddUserRole, setShowAddUserRole] = useState(false);
-  const [lastRoleId, setLastRoleId] = useState(1);
   const [profileImageLoading, setProfileImageLoading] = useState(false);
   const [imageUri, setImageUri] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -81,7 +80,6 @@ const Users = () => {
   });
 
   const [formRoleData, setFormRoleData] = useState({
-    role_id: 0,
     role_name: "",
     role_parent: 0,
     created_at: "",
@@ -248,25 +246,13 @@ const Users = () => {
     fetchData1();
   }, []);
 
-  // Calculate last role ID when data is loaded
-  useEffect(() => {
-    if (data.length > 0) {
-      const maxRoleId = Math.max(...data.map((role) => role.role_id));
-      setLastRoleId(maxRoleId + 1);
-    }
-  }, [data]);
-
   // Update form role data when showAddUserRole changes
   useEffect(() => {
     if (showAddUserRole) {
       const currentTimestamp = moment().format("YYYY-MM-DD HH:mm:ss");
-      setFormRoleData((prev) => ({ 
-        ...prev, 
-        role_id: lastRoleId,
-        created_at: currentTimestamp 
-      }));
+      setFormRoleData((prev) => ({ ...prev, created_at: currentTimestamp }));
     }
-  }, [showAddUserRole, lastRoleId]);
+  }, [showAddUserRole]);
 
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
@@ -451,7 +437,6 @@ const Users = () => {
       }
 
       const roleDataToSend = {
-        role_id: lastRoleId, // Use the auto-generated ID
         role_name: formRoleData.role_name,
         role_parent: formRoleData.role_parent || 0, // Default to 0 if no parent
         created_at: moment().format("YYYY-MM-DD HH:mm:ss"),
@@ -647,7 +632,6 @@ const Users = () => {
 
   const resetFormRole = () => {
     setFormRoleData({
-      role_id: 0,
       role_name: "",
       role_parent: 0,
       created_at: "",
@@ -752,6 +736,7 @@ const Users = () => {
   // Download handler for dropdown
   const handleDownloadFiltered = async (filter) => {
     setDownloadDropdownOpen(false);
+    let loadingToast;
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
@@ -759,7 +744,7 @@ const Users = () => {
         window.location.href = '/';
         return;
       }
-      const loadingToast = toast.loading("Generating user report...");
+      loadingToast = toast.loading("Generating user report...");
       const response = await fetch(
         "/api/filtered_user_report_download",
         {
@@ -772,6 +757,7 @@ const Users = () => {
         }
       );
       if (response.status === 401) {
+        toast.dismiss(loadingToast);
         localStorage.clear();
         window.location.href = '/';
         return;
@@ -780,7 +766,34 @@ const Users = () => {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const result = await response.json();
-      if (result.status === "success" && result.file) {
+      if (result.status === "success" && Array.isArray(result.data)) {
+        if (result.data.length === 0) {
+          toast.dismiss(loadingToast);
+          toast.info("No users found for this report.");
+          return;
+        }
+        const headers = Object.keys(result.data[0]);
+        const escapeCsvValue = (value) => {
+          const text = String(value ?? "");
+          const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+          return `"${safeText.replace(/"/g, '""')}"`;
+        };
+        const csv = [
+          headers.map(escapeCsvValue).join(","),
+          ...result.data.map((row) => headers.map((header) => escapeCsvValue(row[header])).join(",")),
+        ].join("\r\n");
+        const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `users-${filter}-${moment().format("YYYY-MM-DD")}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast.dismiss(loadingToast);
+        toast.success("User report downloaded successfully!");
+      } else if (result.status === "success" && result.file) {
         const blob = new Blob([atob(result.file)], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -796,6 +809,7 @@ const Users = () => {
         throw new Error(result.message || "Failed to generate report");
       }
     } catch (error) {
+      if (loadingToast) toast.dismiss(loadingToast);
       console.error("Error downloading report:", error);
       toast.error(error.message || "Failed to download user report");
     }
@@ -1733,10 +1747,9 @@ const Users = () => {
                     <label>Role Id</label>
                       <input
                         type="text"
-                        value={formRoleData.role_id || lastRoleId}
+                        value="Auto-generated on save"
                         readOnly
                         className="readonly-input"
-                        placeholder="Auto-Generated ID"
                       />
                       
                     </div>
@@ -1931,6 +1944,7 @@ const Users = () => {
                       <input
                         type="text"
                         value={roleDetails.role_name ?? ""}
+                        disabled={Number(roleDetails.role_id) === 1}
                         onChange={e =>
                           setRoleDetails({ ...roleDetails, role_name: e.target.value })
                         }
@@ -1953,6 +1967,7 @@ const Users = () => {
                         <select
                           id="active-status"
                           value={roleDetails.role_active ?? ""}
+                          disabled={Number(roleDetails.role_id) === 1}
                           onChange={e => setRoleDetails({ ...roleDetails, role_active: e.target.value })}
                           style={{
                             width: '76%',

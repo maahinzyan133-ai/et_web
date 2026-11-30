@@ -7,11 +7,27 @@ const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
 const text = v => v == null ? null : String(v).trim();
 const ok = (res,data,message='Success') => res.json({success:true,status:'success',message,data});
 const bad = (res,message='Invalid request',status=400) => res.status(status).json({success:false,status:'error',message});
+const ADMIN_ROLE_ID = 1;
+const ADMIN_ROLE_NAME = 'Administrator';
 const roleOptions = async () => {
   const rows = await query(
-    'SELECT role_id,role_name FROM user_role WHERE COALESCE(role_is_del,0)=0 AND COALESCE(role_active,1)=1 ORDER BY role_name'
+    "SELECT role_id,CASE WHEN role_id=1 THEN 'Administrator' ELSE role_name END AS role_name FROM user_role WHERE COALESCE(role_is_del,0)=0 AND COALESCE(role_active,1)=1 ORDER BY role_name"
   );
   return rows.map(role => ({ value: role.role_id, label: role.role_name }));
+};
+const ensureAdministratorRole = async () => {
+  const rows = await query('SELECT role_id FROM user_role WHERE role_id=? LIMIT 1', [ADMIN_ROLE_ID]);
+  if (rows.length) {
+    await query(
+      "UPDATE user_role SET role_name='Administrator',role_parent=0,role_active=1,role_is_del=0,updated_at=NOW() WHERE role_id=?",
+      [ADMIN_ROLE_ID]
+    );
+    return;
+  }
+  await query(
+    "INSERT INTO user_role (role_id,role_name,role_parent,created_at,updated_at,role_active,role_is_del) VALUES (?,'Administrator',0,NOW(),NOW(),1,0)",
+    [ADMIN_ROLE_ID]
+  );
 };
 const usersForRole = async roleId => {
   const rows = await query(
@@ -26,7 +42,7 @@ const usersForRole = async roleId => {
   return rows.map(user => ({ id: user.u_id, u_id: user.u_id, name: user.name }));
 };
 const adminCheck = async req => {
-  const rows=await query('SELECT 1 AS is_admin FROM assigned_role WHERE u_id=? AND role_id=1 AND ass_role_del=0 LIMIT 1',[uid(req)]);
+  const rows=await query('SELECT 1 AS is_admin FROM assigned_role WHERE u_id=? AND role_id=? AND ass_role_del=0 LIMIT 1',[uid(req),ADMIN_ROLE_ID]);
   return rows.length>0;
 };
 const teamAttendanceCheck = async req => {
@@ -86,13 +102,13 @@ export async function legacyEndpoint(req,res,next){
         if (ep==='user_details' && !await adminCheck(req) && id!==me) return bad(res,'Admin permission required',403);
         const rows=id?await query(
           `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,TRIM(CONCAT_WS(' ',NULLIF(u.u_fname,''),NULLIF(u.u_mname,''),NULLIF(u.u_lname,''))) AS user,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_active,
-             (SELECT ur.role_name FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
+             (SELECT CASE WHEN ar.role_id=1 THEN 'Administrator' ELSE ur.role_name END FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
               WHERE ar.u_id=u.u_id AND ar.ass_role_del=0 ORDER BY ar.ass_role_created_at DESC LIMIT 1) AS role_name
            FROM user_details u WHERE u.u_id=? AND COALESCE(u.u_is_del,0)=0`,
           [id]
         ):await query(
           `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,TRIM(CONCAT_WS(' ',NULLIF(u.u_fname,''),NULLIF(u.u_mname,''),NULLIF(u.u_lname,''))) AS user,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_created_at,u.u_active,
-             (SELECT ur.role_name FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
+             (SELECT CASE WHEN ar.role_id=1 THEN 'Administrator' ELSE ur.role_name END FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
               WHERE ar.u_id=u.u_id AND ar.ass_role_del=0 ORDER BY ar.ass_role_created_at DESC LIMIT 1) AS role_name,
              (SELECT a.is_logged_out FROM attendance_details a WHERE a.user_id=u.u_id ORDER BY a.login_timestamp DESC LIMIT 1) AS is_logged_out,
              (SELECT a.login_timestamp FROM attendance_details a WHERE a.user_id=u.u_id ORDER BY a.login_timestamp DESC LIMIT 1) AS most_recent_login
@@ -109,13 +125,13 @@ export async function legacyEndpoint(req,res,next){
         const rows=await query('SELECT COUNT(*) AS user_count FROM user_details WHERE COALESCE(u_is_del,0)=0'); return ok(res,rows[0]);
       }
       case 'user_roles': {
-        const rows=await query('SELECT role_id,role_name,role_parent,role_active FROM user_role WHERE COALESCE(role_is_del,0)=0 ORDER BY role_name'); return res.json(rows);
+        const rows=await query("SELECT role_id,CASE WHEN role_id=1 THEN 'Administrator' ELSE role_name END AS role_name,role_parent,role_active FROM user_role WHERE COALESCE(role_is_del,0)=0 ORDER BY role_name"); return res.json(rows);
       }
       case 'user_role_fetcher': {
         const target=num(pick(b,'user_id','u_id'))||me;
         if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
         const rows=await query(
-          `SELECT ur.role_id,ur.role_name FROM assigned_role ar
+          `SELECT ur.role_id,CASE WHEN ur.role_id=1 THEN 'Administrator' ELSE ur.role_name END AS role_name FROM assigned_role ar
            JOIN user_role ur ON ur.role_id=ar.role_id
            WHERE ar.u_id=? AND ar.ass_role_del=0 AND COALESCE(ur.role_is_del,0)=0
            ORDER BY ar.ass_role_created_at DESC LIMIT 1`,
@@ -125,11 +141,19 @@ export async function legacyEndpoint(req,res,next){
       }
       case 'role_form': {
         if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
-        const id=num(pick(b,'role_id')), name=text(pick(b,'role_name')); if(!id||!name) return bad(res,'role_id and role_name are required');
-        const exists=await query('SELECT role_id FROM user_role WHERE role_id=?',[id]);
-        if(exists.length) await query('UPDATE user_role SET role_name=?,role_parent=?,updated_at=NOW(),role_active=?,role_is_del=? WHERE role_id=?',[name,num(pick(b,'role_parent'))||0,num(pick(b,'role_active'))??1,num(pick(b,'role_is_del'))||0,id]);
-        else await query('INSERT INTO user_role (role_id,role_name,role_parent,created_at,updated_at,role_active,role_is_del) VALUES (?,?,?,NOW(),NOW(),?,?)',[id,name,num(pick(b,'role_parent'))||0,num(pick(b,'role_active'))??1,num(pick(b,'role_is_del'))||0]);
-        return ok(res,{role_id:id},'Role saved');
+        const id=num(pick(b,'role_id')), name=text(pick(b,'role_name'));
+        if(!name) return bad(res,'role_name is required');
+        if(id===ADMIN_ROLE_ID) return bad(res,'The Administrator role is protected',409);
+        if(id){
+          const exists=await query('SELECT role_id FROM user_role WHERE role_id=?',[id]);
+          if(exists.length) return bad(res,'Role ID already exists; existing roles cannot be overwritten',409);
+        }
+        await ensureAdministratorRole();
+        const roleData=[name,num(pick(b,'role_parent'))||0,num(pick(b,'role_active'))??1,num(pick(b,'role_is_del'))||0];
+        const result=id
+          ? await query('INSERT INTO user_role (role_id,role_name,role_parent,created_at,updated_at,role_active,role_is_del) VALUES (?,?,?,NOW(),NOW(),?,?)',[id,...roleData])
+          : await query('INSERT INTO user_role (role_name,role_parent,created_at,updated_at,role_active,role_is_del) VALUES (?,?,NOW(),NOW(),?,?)',roleData);
+        return ok(res,{role_id:id||result.insertId},'Role saved');
       }
       case 'user_save': case 'add_users': case 'user_form_save': {
         if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
@@ -689,9 +713,9 @@ export async function legacyEndpoint(req,res,next){
         if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
         const roleId=num(pick(b,'role_id'));
         if(!roleId) return bad(res,'role_id is required');
-        const rows=await query('SELECT role_id,role_name,role_parent,role_active,total_expense_amount,created_at,updated_at FROM user_role WHERE role_id=?',[roleId]);
+        const rows=await query("SELECT role_id,CASE WHEN role_id=1 THEN 'Administrator' ELSE role_name END AS role_name,role_parent,role_active,total_expense_amount,created_at,updated_at FROM user_role WHERE role_id=?",[roleId]);
         if(!rows.length) return bad(res,'Role not found',404);
-        const parent=rows[0].role_parent?await query('SELECT role_name FROM user_role WHERE role_id=?',[rows[0].role_parent]):[];
+        const parent=rows[0].role_parent?await query("SELECT CASE WHEN role_id=1 THEN 'Administrator' ELSE role_name END AS role_name FROM user_role WHERE role_id=?",[rows[0].role_parent]):[];
         return res.json({success:true,data:{...rows[0],parent_role_name:parent[0]?.role_name||null,total_expense_amount:Number(rows[0].total_expense_amount||0)}});
       }
       case 'role_expense_api': {
@@ -702,6 +726,12 @@ export async function legacyEndpoint(req,res,next){
         const amount=pick(b,'total_expense_amount')===null?null:num(pick(b,'total_expense_amount'));
         if(!roleId) return bad(res,'role_id is required');
         if(amount!==null&&(amount<0||amount>100000)) return bad(res,'total_expense_amount must be between 0 and 100000');
+        if(roleId===ADMIN_ROLE_ID){
+          if(name&&name.toLowerCase()!==ADMIN_ROLE_NAME.toLowerCase()) return bad(res,'The Administrator role name cannot be changed',409);
+          await ensureAdministratorRole();
+          if(amount!==null) await query('UPDATE user_role SET total_expense_amount=?,updated_at=NOW() WHERE role_id=?',[amount,ADMIN_ROLE_ID]);
+          return ok(res,{role_id:ADMIN_ROLE_ID},'Administrator role is protected');
+        }
         const exists=await query('SELECT role_id FROM user_role WHERE role_id=?',[roleId]);
         if(!exists.length) {
           if(!name||parent===null) return bad(res,'New roles require role_name and role_parent');
@@ -754,7 +784,37 @@ export async function legacyEndpoint(req,res,next){
         const rows=await query(`SELECT * FROM expense_requisition_details WHERE requisition_created_by IN (${placeholders}) AND DATE(requisition_created_at) BETWEEN ? AND ? ORDER BY requisition_created_at DESC`,[...targetIds,from,to]);
         return res.json({status:'success',data:rows});
       }
-      case 'expense_report_download': case 'download_expense': case 'expense_details_downloader': case 'download_report': case 'user_report_download': case 'filtered_user_report_download': case 'requisition_report_download': case 'login_logout_plotter': {
+      case 'filtered_user_report_download': {
+        if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
+        const filter=(text(pick(b,'filter'))||'all').toLowerCase();
+        if(!['all','present','absent'].includes(filter)) return bad(res,'filter must be all, present, or absent');
+        const conditions=['COALESCE(u.u_is_del,0)=0'];
+        if(filter==='present'){
+          conditions.push('COALESCE(u.u_active,1)=1','a.login_timestamp>=CURDATE()','a.login_timestamp<DATE_ADD(CURDATE(),INTERVAL 1 DAY)','COALESCE(a.is_logged_out,0)=0');
+        } else if(filter==='absent'){
+          conditions.push(
+            'COALESCE(u.u_active,1)=1',
+            '(a.login_timestamp IS NULL OR DATE(a.login_timestamp)<>CURDATE() OR COALESCE(a.is_logged_out,0)<>0)'
+          );
+        }
+        const rows=await query(
+          `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,
+             TRIM(CONCAT_WS(' ',NULLIF(u.u_fname,''),NULLIF(u.u_mname,''),NULLIF(u.u_lname,''))) AS user,
+             u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_organization,u.u_active,
+             (SELECT CASE WHEN ar.role_id=1 THEN 'Administrator' ELSE ur.role_name END
+              FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
+              WHERE ar.u_id=u.u_id AND ar.ass_role_del=0
+              ORDER BY ar.ass_role_created_at DESC LIMIT 1) AS role_name,
+             a.login_timestamp AS most_recent_login,a.is_logged_out
+           FROM user_details u
+           LEFT JOIN attendance_details a ON a.user_id=u.u_id
+             AND a.login_timestamp=(SELECT MAX(a2.login_timestamp) FROM attendance_details a2 WHERE a2.user_id=u.u_id)
+           WHERE ${conditions.join(' AND ')}
+           ORDER BY u.u_id DESC LIMIT 2000`
+        );
+        return ok(res,rows,'Report data generated');
+      }
+      case 'expense_report_download': case 'download_expense': case 'expense_details_downloader': case 'download_report': case 'user_report_download': case 'requisition_report_download': case 'login_logout_plotter': {
         const table=ep.includes('attendance')||ep==='login_logout_plotter'?'attendance_details':ep.includes('requisition')?'expense_requisition_details':ep.includes('expense')?'expense_track_details':ep.includes('user')?'user_details':'work_reports';
         const owner=table==='attendance_details'?'user_id':table==='expense_requisition_details'?'requisition_created_by':table==='expense_track_details'?'expense_track_created_by':table==='user_details'?'u_id':'work_report_created_by';
         const admin=await adminCheck(req); const rows=admin?await query(`SELECT * FROM ${table} ORDER BY 1 DESC LIMIT 2000`):await query(`SELECT * FROM ${table} WHERE ${owner}=? ORDER BY 1 DESC LIMIT 2000`,[me]);
