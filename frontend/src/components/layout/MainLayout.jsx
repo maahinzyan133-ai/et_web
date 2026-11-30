@@ -54,7 +54,7 @@ const MainLayout = () => {
       .then((result) => {
         if (!active) return;
         setApiStatus("online");
-        setApiMessage(`Express API · MySQL ${result.database}`);
+        setApiMessage(`MySQL ${result.database}`);
       })
       .catch((error) => {
         if (!active) return;
@@ -85,9 +85,8 @@ const MainLayout = () => {
           </div>
           <div className="workspace-status" role="status">
             <span className={`workspace-status-dot ${apiStatus}`} />
-            <strong>API {apiStatus}</strong>
+            <strong>{apiStatus === "online" ? "System online" : `System ${apiStatus}`}</strong>
             <span>{apiMessage}</span>
-            <span className="workspace-stack">React · Node.js · Express · MySQL</span>
           </div>
           <Outlet />
         </div>
