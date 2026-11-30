@@ -78,11 +78,7 @@ function App() {
           <Route path="/attendance/projectwiseattendance" element={<Project_wise_attendance />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/attendance/customanalytics" element={<CustomAnalyticsScreen />} />
-          
-        </Route>
-
-        <Route>
-        <Route path="/attendance/mapview" element={<AttendanceMapView />} />
+          <Route path="/attendance/mapview" element={<AttendanceMapView />} />
         </Route>
        
       </Routes>

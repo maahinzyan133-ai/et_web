@@ -119,7 +119,7 @@ const AddLeaves = () => {
         );
         const data = await response.json();
         console.log("Fetched roles:", data);
-        if (data.status === "success" && data.roles) {
+        if (data.status === "success" && Array.isArray(data.roles)) {
           setRoles(data.roles);
         }
       } catch (error) {
@@ -148,7 +148,7 @@ const AddLeaves = () => {
         }
       );
       const data = await response.json();
-      if (data.status === "success" && data.users) {
+      if (data.status === "success" && Array.isArray(data.users)) {
         setUsers(data.users);
       }
     } catch (error) {

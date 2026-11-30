@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Calendar, Edit, Briefcase, Camera, XCircle, User, Award, Eye, EyeOff } from 'lucide-react';
 import styles from './Profile.module.css';
+import { DEFAULT_PROFILE_IMAGE, getProfileImageUrl } from '../../utils/profileImage.js';
 
 
 const ProfileScreen = () => {
@@ -295,7 +296,8 @@ const ProfileScreen = () => {
                     <div className={styles.avatarSection}>
                         <div className={styles.avatarWrapper}>
                             <img
-                                src={profileImage || '/default-profile.png'}
+                                src={getProfileImageUrl(profileImage)}
+                                onError={(event) => { event.currentTarget.src = DEFAULT_PROFILE_IMAGE; }}
                                 alt="Profile"
                                 className={styles.avatar}
                             />

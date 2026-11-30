@@ -178,7 +178,7 @@ const RequisitionReport = () => {
 
             const data = await response.json();
 
-            if (response.ok && data.status === "success" && data.roles) {
+            if (response.ok && data.status === "success" && Array.isArray(data.roles)) {
                 setRoles(data.roles);
             } else {
                 toast.error("Failed to load roles: " + (data.message || "Unknown error"));
@@ -211,7 +211,7 @@ const RequisitionReport = () => {
             );
             const result = await response.json();
 
-            if (response.ok && result.status === "success" && result.users) {
+            if (response.ok && result.status === "success" && Array.isArray(result.users)) {
                 setUsers(
                     result.users.map((user) => ({
                         id: user.u_id.toString(),

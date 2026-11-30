@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Select from 'react-select';
 import './attendance_map_view.css';
 import { useNavigate } from 'react-router-dom';
+import { DEFAULT_PROFILE_IMAGE, getProfileImageUrl } from '../../../utils/profileImage.js';
 
 const selectAllOption = { value: '__all__', label: 'Select All' };
 
@@ -79,7 +80,7 @@ const AttendanceMap = () => {
         const data = await apiCall('/api/get_project_details', {
           user_id: userId,
           project_id: selectedProjects[0]?.value
-        });
+        }, true);
         
         setUsers(
           data.status === 'success' && Array.isArray(data.project_details?.team_members)
@@ -109,7 +110,7 @@ const AttendanceMap = () => {
       try {
         const data = await apiCall('/api/get_user_projects', {
           user_id: userId
-        });
+        }, true);
         
         setProjectOptions(
           data.status === 'success' && Array.isArray(data.projects)
@@ -548,7 +549,8 @@ const AttendanceMap = () => {
           <div className="amap-user-details-card">
             <div className="amap-user-profile-img-wrap">
               <img
-                src={selectedUserRecord.userProfileImg || `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedUserRecord.userName || 'User')}`}
+                src={getProfileImageUrl(selectedUserRecord.userProfileImg)}
+                onError={(event) => { event.currentTarget.src = DEFAULT_PROFILE_IMAGE; }}
                 alt="Profile"
                 className="amap-user-profile-img"
               />

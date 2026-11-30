@@ -68,10 +68,10 @@ const UserAttendance = () => {
             if (!data.summary) throw new Error("Summary data is not in the expected format");
             
             if (userId) {
-                setUserAttendance(data.attendance || []);
+                setUserAttendance(Array.isArray(data.attendance) ? data.attendance : []);
                 setShowAttendanceDetailModal(true);
             } else {
-                setSummaryData(data.summary || []);
+                setSummaryData(Array.isArray(data.summary) ? data.summary : []);
             }
         } catch (err) {
             console.error("Fetch error:", err);

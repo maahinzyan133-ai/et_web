@@ -184,7 +184,7 @@ const ExpenseFormWeb = () => {
           }
         );
         const data = await res.json();
-        if (data.status === "success") {
+        if (data.status === "success" && Array.isArray(data.roles)) {
           setRoles(
             data.roles.map((role) => ({
               label: role.label,
@@ -215,7 +215,7 @@ const ExpenseFormWeb = () => {
             }
           );
           const data = await res.json();
-          if (data.status === "success") {
+          if (data.status === "success" && Array.isArray(data.users)) {
             setUsers(
               data.users.map((user) => ({
                 label: user.name,
@@ -272,7 +272,7 @@ const ExpenseFormWeb = () => {
           }
         );
         const typesData = await typesResponse.json();
-        if (typesData.status === "success") {
+        if (typesData.status === "success" && Array.isArray(typesData.data)) {
           setHeadItems(typesData.data);
         }
 
@@ -286,7 +286,7 @@ const ExpenseFormWeb = () => {
           }
         );
         const headsData = await headsResponse.json();
-        if (headsData.status === "success") {
+        if (headsData.status === "success" && Array.isArray(headsData.data)) {
           setExpenseTypeItems(headsData.data);
         }
       } catch (error) {

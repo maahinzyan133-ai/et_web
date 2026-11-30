@@ -107,7 +107,7 @@ export default function ExpenseReport() {
         }
 
         const data = await response.json();
-        if (data.status === "success" && data.roles) {
+        if (data.status === "success" && Array.isArray(data.roles)) {
           setRoles(data.roles);
         }
       } catch (error) {
@@ -144,7 +144,7 @@ export default function ExpenseReport() {
       );
       const result = await response.json();
 
-      if (response.ok && result.status === "success" && result.users) {
+      if (response.ok && result.status === "success" && Array.isArray(result.users)) {
         setUsers(
           result.users.map((user) => ({
             id: user.u_id.toString(),
@@ -176,7 +176,7 @@ export default function ExpenseReport() {
             }
         );
         const data = await response.json();
-        setExpenseTypes(data);
+        setExpenseTypes(Array.isArray(data) ? data : []);
       } catch (error) {
         alert("Failed to load expense types");
       } finally {

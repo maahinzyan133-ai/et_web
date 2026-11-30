@@ -36,17 +36,18 @@ const Attendance = () => {
     setModalProjectsError("");
     setLoadingModalProjects(true);
     try {
+      const authToken = localStorage.getItem("authToken");
       const response = await fetch(
         "/api/get_user_projects",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${authToken}` },
           body: JSON.stringify({ user_id: item.u_id }),
         }
       );
       const data = await response.json();
       if (data.status === "success") {
-        setModalProjects(data.projects || []);
+        setModalProjects(Array.isArray(data.projects) ? data.projects : []);
       } else {
         setModalProjectsError(data.message || "Failed to fetch projects");
       }
@@ -71,14 +72,15 @@ const Attendance = () => {
     setLoadingProjectUsers(true);
     try {
       const userId = localStorage.getItem("userid");
+      const authToken = localStorage.getItem("authToken");
       const response = await fetch("/api/users_under_project", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${authToken}` },
         body: JSON.stringify({ expense_type_id: proj.project_id, userId })
       });
       const data = await response.json();
       if (data.status === "success") {
-        setProjectUsers(data.users || []);
+        setProjectUsers(Array.isArray(data.users) ? data.users : []);
       } else {
         setProjectUsersError(data.message || "Failed to fetch users");
       }
@@ -102,6 +104,7 @@ const Attendance = () => {
         setAttendanceError("");
         try {
           const userId = localStorage.getItem("userid");
+          const authToken = localStorage.getItem("authToken");
           if (!userId) {
             setAttendanceError("Missing user ID");
             setLoadingAttendance(false);
@@ -113,6 +116,7 @@ const Attendance = () => {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
+                "Authorization": `Bearer ${authToken}`,
               },
               body: JSON.stringify({ userId }),
             }
@@ -120,7 +124,7 @@ const Attendance = () => {
           const data = await response.json();
           if (data.status === "success") {
             console.log(data.data);
-            setAttendanceData(data.data || []);
+            setAttendanceData(Array.isArray(data.data) ? data.data : []);
           } else {
             setAttendanceError(data.message || "Failed to fetch attendance data");
           }
@@ -161,7 +165,7 @@ const Attendance = () => {
           );
           const data = await response.json();
           if (data.status === "success") {
-            setProjects(data.projects || []);
+            setProjects(Array.isArray(data.projects) ? data.projects : []);
           } else {
             setProjectsError(data.message || "Failed to fetch projects");
           }

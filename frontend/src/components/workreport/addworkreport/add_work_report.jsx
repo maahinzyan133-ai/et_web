@@ -81,12 +81,16 @@ const AddWorkReport = () => {
     const fetchProjects = async () => {
       setLoadingProjects(true);
       const storedUserId = localStorage.getItem("userid");
+      const token = localStorage.getItem("authToken");
       try {
         const response = await fetch(
           "/api/get_user_projects",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`,
+            },
             body: JSON.stringify({ user_id: storedUserId })
           }
         );

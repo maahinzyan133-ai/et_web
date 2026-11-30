@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import "./navbar.css";
+import { DEFAULT_PROFILE_IMAGE, getProfileImageUrl } from "../../utils/profileImage.js";
 
 const NAV_ACCESS = {
   dashboard: "all",
@@ -280,7 +281,8 @@ const Navbar = () => {
             onClick={() => setShowProfileDropdown((prev) => !prev)}
           >
             <img
-              src={userData?.u_pro_img || "/assets/images/default_profile.png"}
+              src={getProfileImageUrl(userData?.u_pro_img)}
+              onError={(event) => { event.currentTarget.src = DEFAULT_PROFILE_IMAGE; }}
               alt="Profile"
               className="profile-image"
             />
@@ -291,9 +293,8 @@ const Navbar = () => {
              ref={profileDropdownRef}>
               <div className="profile-info">
                 <img
-                  src={
-                    userData?.u_pro_img || "/assets/images/default_profile.png"
-                  }
+                  src={getProfileImageUrl(userData?.u_pro_img)}
+                  onError={(event) => { event.currentTarget.src = DEFAULT_PROFILE_IMAGE; }}
                   alt="Profile"
                   className="dropdown-profile-image"
                 />

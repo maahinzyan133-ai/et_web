@@ -67,9 +67,10 @@ const Reports = () => {
         return;
       }
       try {
+        const token = localStorage.getItem("authToken");
         const response = await fetch("/api/get_user_projects", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
           body: JSON.stringify({ user_id: userId })
         });
         const data = await response.json();
@@ -122,9 +123,10 @@ const Reports = () => {
       setLoadingUsers(true);
       const userId = localStorage.getItem("userid");
       try {
+        const token = localStorage.getItem("authToken");
         const response = await fetch("/api/get_project_details", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
           body: JSON.stringify({ user_id: userId, project_id: selectedProject })
         });
         const data = await response.json();

@@ -121,7 +121,7 @@ const RequisitionFormWeb = () => {
         );
         const data = await res.json();
         console.log(data);
-        if (data.status === "success") {
+        if (data.status === "success" && Array.isArray(data.roles)) {
           setRoles(
             data.roles.map((role) => ({
               label: role.label,
@@ -159,7 +159,7 @@ const RequisitionFormWeb = () => {
             }
           );
           const data = await res.json();
-          if (data.status === "success") {
+          if (data.status === "success" && Array.isArray(data.users)) {
             setUsers(
               data.users.map((user) => ({
                 label: user.name,
