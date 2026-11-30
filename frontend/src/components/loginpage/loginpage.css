@@ -1,7 +1,11 @@
 .login-gradient-bg {
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
-  background: linear-gradient(180deg, #1a237e 0%, #0d47a1 50%, #01579b 100%);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(27, 156, 138, 0.25), transparent 26rem),
+    radial-gradient(circle at 88% 82%, rgba(20, 70, 90, 0.28), transparent 30rem),
+    linear-gradient(140deg, #0f1a2c 0%, #143036 55%, #0e4d44 100%);
   position: fixed;
   display: flex;
   align-items: center;
@@ -263,9 +267,9 @@
 }
 
 .login-input:focus {
-  border-color: #2962ff;
+  border-color: var(--brand, #1b9c8a);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(41, 98, 255, 0.1);
+  box-shadow: 0 0 0 4px rgba(27, 156, 138, 0.14);
 }
 
 .login-input-error {
@@ -326,9 +330,9 @@
 }
 
 .login-password-container:focus-within {
-  border-color: #2962ff;
+  border-color: var(--brand, #1b9c8a);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(41, 98, 255, 0.1);
+  box-shadow: 0 0 0 4px rgba(27, 156, 138, 0.14);
 }
 
 .login-password-input {
@@ -356,22 +360,22 @@
 
 .login-eye-icon:hover {
   transform: scale(1.1);
-  color: #2962ff;
+  color: var(--brand, #1b9c8a);
 }
 
 .login-eye-icon:focus {
   outline: none;
-  color: #2962ff;
+  color: var(--brand, #1b9c8a);
 }
 
 .login-button {
-  background: linear-gradient(45deg, #2962ff, #1565c0);
+  background: linear-gradient(135deg, #1b9c8a, #117a6b);
   height: 56px;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
   margin-bottom: 24px;
-  box-shadow: 0 4px 12px rgba(26, 35, 126, 0.3);
+  box-shadow: 0 6px 16px rgba(17, 122, 107, 0.25);
   border: none;
   color: #fff;
   font-size: 18px;
@@ -407,7 +411,7 @@
 
 .login-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(26, 35, 126, 0.4);
+  box-shadow: 0 8px 20px rgba(17, 122, 107, 0.3);
 }
 
 .login-button:disabled {
@@ -418,7 +422,7 @@
 }
 
 .login-button-loading {
-  background: #1565c0 !important;
+  background: #117a6b !important;
 }
 
 /* Forgot Password Modal Styles */
@@ -437,7 +441,7 @@
 }
 
 .forgot-modal-title {
-  color: #1976d2;
+  color: var(--brand, #1b9c8a);
   font-size: 22px;
   font-weight: bold;
   margin-bottom: 18px;
@@ -458,14 +462,14 @@
 }
 
 .forgot-modal-input:focus {
-  border-color: #1976d2;
+  border-color: var(--brand, #1b9c8a);
   background: #fff;
   outline: none;
 }
 
 .forgot-modal-btn {
   width: 100%;
-  background: linear-gradient(45deg, #2962ff, #1565c0);
+  background: linear-gradient(135deg, #1b9c8a, #117a6b);
   color: #fff;
   font-size: 16px;
   font-family: 'Inter', 'Inter-SemiBold', sans-serif;
@@ -485,8 +489,8 @@
 
 .forgot-modal-btn-alt {
   background: #fff;
-  color: #1976d2;
-  border: 1px solid #1976d2;
+  color: var(--brand, #1b9c8a);
+  border: 1px solid var(--brand, #1b9c8a);
   margin-top: 8px;
   margin-bottom: 0;
 }

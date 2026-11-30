@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
-import "./App.css";
-import LoginWeb from "./components/loginpage/loginpage";
+import "./App.css";import LoginWeb from "./components/loginpage/loginpage";
 import Layout from "./components/layout/MainLayout";
 import Dashboard from "./components/dashboard/dashboard";
 import AddExpense from "./components/expenses/add_expense/add_expense";
@@ -31,7 +30,6 @@ import AddWorkReport from "./components/workreport/addworkreport/add_work_report
 import MyWorkReport from "./components/workreport/myworkreport/my_work_report";
 import AllWorkReport from "./components/workreport/allworkreport/all_work_report";
 import HolidayList from "./components/holiday/holiday";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
 import Project_wise_attendance from "./components/attendance/project_wise_attendance/project_wise_attendance";
 import Reports from "./components/reports/reports";
 import CustomAnalyticsScreen from "./components/attendance/custom_user_analytics/custom_user_analytics";
