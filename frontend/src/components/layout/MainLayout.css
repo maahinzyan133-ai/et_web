@@ -107,41 +107,6 @@
     letter-spacing: 0.12em;
 }
 
-.workspace-status {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: 1.25rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.82);
-    color: #475569;
-    font-size: 0.85rem;
-}
-
-.workspace-status-dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: #f59e0b;
-}
-
-.workspace-status-dot.online {
-    background: #22c55e;
-}
-
-.workspace-status-dot.offline {
-    background: #ef4444;
-}
-
-.workspace-stack {
-    margin-left: auto;
-    color: #64748b;
-    white-space: nowrap;
-}
-
 /* Responsive adjustments */
 @media (max-width: 900px) {
     .main-content {
@@ -173,18 +138,6 @@
     .workspace-heading p {
         font-size: 0.95rem;
     }
-
-    .workspace-status {
-        align-items: flex-start;
-        flex-wrap: wrap;
-        gap: 0.4rem 0.65rem;
-    }
-
-    .workspace-stack {
-        flex-basis: 100%;
-        margin-left: 1.2rem;
-        white-space: normal;
-    }
 }
 
 @media (max-width: 600px) {
@@ -192,16 +145,8 @@
         padding: 0.75rem;
     }
 
-    .workspace-status {
-        font-size: 0.8rem;
-    }
-
     .content-wrapper {
         overscroll-behavior: contain;
-    }
-
-    .workspace-status {
-        padding: 0.65rem 0.75rem;
     }
 
     .workspace-heading {

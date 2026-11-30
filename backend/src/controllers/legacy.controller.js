@@ -26,8 +26,8 @@ const usersForRole = async roleId => {
   return rows.map(user => ({ id: user.u_id, u_id: user.u_id, name: user.name }));
 };
 const adminCheck = async req => {
-  const rows=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[uid(req)]);
-  return Number(rows[0]?.role_id)===1;
+  const rows=await query('SELECT 1 AS is_admin FROM assigned_role WHERE u_id=? AND role_id=1 AND ass_role_del=0 LIMIT 1',[uid(req)]);
+  return rows.length>0;
 };
 const teamAttendanceCheck = async req => {
   const rows=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[uid(req)]);
@@ -82,16 +82,16 @@ export async function legacyEndpoint(req,res,next){
         return rows[0].u_pro_img?res.json({u_pro_img:rows[0].u_pro_img}):res.json({message:'No profile image found for the given user ID'});
       }
       case 'get_user_details': case 'get_employees': case 'user_details': case 'user_details_map_view': case 'user_form': {
-        if (ep==='user_details' && b.u_id && !await adminCheck(req) && Number(b.u_id)!==me) return bad(res,'Forbidden',403);
         const id=num(pick(b,'u_id','user_id'));
+        if (ep==='user_details' && !await adminCheck(req) && id!==me) return bad(res,'Admin permission required',403);
         const rows=id?await query(
-          `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_active,
+          `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,TRIM(CONCAT_WS(' ',NULLIF(u.u_fname,''),NULLIF(u.u_mname,''),NULLIF(u.u_lname,''))) AS user,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_active,
              (SELECT ur.role_name FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
               WHERE ar.u_id=u.u_id AND ar.ass_role_del=0 ORDER BY ar.ass_role_created_at DESC LIMIT 1) AS role_name
            FROM user_details u WHERE u.u_id=? AND COALESCE(u.u_is_del,0)=0`,
           [id]
         ):await query(
-          `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_created_at,u.u_active,
+          `SELECT u.u_id,u.user_id,u.u_fname,u.u_mname,u.u_lname,TRIM(CONCAT_WS(' ',NULLIF(u.u_fname,''),NULLIF(u.u_mname,''),NULLIF(u.u_lname,''))) AS user,u.u_gender,u.u_email,u.u_mob,u.u_city,u.u_state,u.u_country,u.u_zip_code,u.u_street_addr,u.u_organization,u.u_pro_img,u.u_cv,u.u_created_at,u.u_active,
              (SELECT ur.role_name FROM assigned_role ar JOIN user_role ur ON ur.role_id=ar.role_id
               WHERE ar.u_id=u.u_id AND ar.ass_role_del=0 ORDER BY ar.ass_role_created_at DESC LIMIT 1) AS role_name,
              (SELECT a.is_logged_out FROM attendance_details a WHERE a.user_id=u.u_id ORDER BY a.login_timestamp DESC LIMIT 1) AS is_logged_out,

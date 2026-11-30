@@ -6,7 +6,7 @@ import { DEFAULT_PROFILE_IMAGE, getProfileImageUrl } from "../../utils/profileIm
 
 const NAV_ACCESS = {
   dashboard: "all",
-  users: [1, 2, 3, 4, 8],
+  users: [1],
   analytics: {
     useranalytics: "all",
     adminanalytics: "all",

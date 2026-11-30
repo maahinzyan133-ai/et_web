@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./sidebar";
 import Navbar from "./navbar";
@@ -39,32 +39,7 @@ const pages = {
 
 const MainLayout = () => {
   const { pathname } = useLocation();
-  const [apiStatus, setApiStatus] = useState("checking");
-  const [apiMessage, setApiMessage] = useState("Checking API and database connection.");
   const [title, description] = pages[pathname] || ["Workspace", "Manage your team workspace."];
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/health")
-      .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.message || "API health check failed");
-        return result;
-      })
-      .then((result) => {
-        if (!active) return;
-        setApiStatus("online");
-        setApiMessage(`MySQL ${result.database}`);
-      })
-      .catch((error) => {
-        if (!active) return;
-        setApiStatus("offline");
-        setApiMessage(error.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const closeSidebar = () => {
     document.body.classList.remove('sidebar-open');
@@ -82,11 +57,6 @@ const MainLayout = () => {
               <h1>{title}</h1>
               <p>{description}</p>
             </div>
-          </div>
-          <div className="workspace-status" role="status">
-            <span className={`workspace-status-dot ${apiStatus}`} />
-            <strong>{apiStatus === "online" ? "System online" : `System ${apiStatus}`}</strong>
-            <span>{apiMessage}</span>
           </div>
           <Outlet />
         </div>
