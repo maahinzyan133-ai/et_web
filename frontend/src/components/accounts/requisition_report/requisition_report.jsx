@@ -384,11 +384,11 @@ const RequisitionReport = () => {
     };
 
     const filteredRoles = roles.filter((role) =>
-        role.label.toLowerCase().includes(searchQuery.toLowerCase())
+        String(role?.label || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     const filteredUsers = users.filter((user) =>
-        user.name.toLowerCase().includes(searchQuery.toLowerCase())
+        String(user?.name || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     return (

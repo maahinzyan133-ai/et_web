@@ -29,6 +29,10 @@ const adminCheck = async req => {
   const rows=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[uid(req)]);
   return Number(rows[0]?.role_id)===1;
 };
+const teamAttendanceCheck = async req => {
+  const rows=await query('SELECT role_id FROM assigned_role WHERE u_id=? AND ass_role_del=0 ORDER BY ass_role_created_at DESC LIMIT 1',[uid(req)]);
+  return [1,2,3,4,6,8].includes(Number(rows[0]?.role_id));
+};
 
 // Compatibility controller for endpoints retained during the migration. All implementation is JavaScript.
 export async function legacyEndpoint(req,res,next){
@@ -301,7 +305,48 @@ export async function legacyEndpoint(req,res,next){
         if(ep==='expense_types_fetcher'||ep==='get_expense_types') return res.json(rows);
         return ok(res,rows);
       }
-      case 'fetchattendance': case 'fetchAttendance': case 'mobile_fetchattendance': case 'attendance_under_user': case 'user_attendance': case 'userattendance': case 'view-attendance-report': case 'attendance_in_range': case 'attendance_details_downloader': {
+      case 'user_attendance': {
+        const requestedTarget=num(pick(b,'u_id','user_id','userId'));
+        const target=requestedTarget||me;
+        const canViewTeam=await teamAttendanceCheck(req);
+        if(requestedTarget&&target!==me&&!canViewTeam) return bad(res,'Forbidden',403);
+        if(requestedTarget){
+          const from=text(pick(b,'from_date','start_date','date_from'));
+          const to=text(pick(b,'to_date','end_date','date_to'));
+          let sql=`SELECT attn_id,user_id,DATE(login_timestamp) AS attendance_date,'present' AS attn_status,
+                     TIME(login_timestamp) AS check_in,TIME(logout_timestamp) AS check_out,
+                     login_lat_long AS attn_location,login_timestamp,logout_timestamp
+                   FROM attendance_details WHERE user_id=?`;
+          const args=[target];
+          if(from){sql+=' AND DATE(login_timestamp)>=?';args.push(from);}
+          if(to){sql+=' AND DATE(login_timestamp)<=?';args.push(to);}
+          sql+=' ORDER BY login_timestamp DESC LIMIT 1000';
+          const attendance=await query(sql,args);
+          return res.json({success:true,status:'success',summary:[],attendance,data:attendance});
+        }
+        if(!canViewTeam) return bad(res,'Attendance permission required',403);
+        const summary=await query(
+          `SELECT u.u_id AS user_id,
+             TRIM(CONCAT_WS(' ',u.u_fname,NULLIF(u.u_mname,''),u.u_lname)) AS user_name,
+             COALESCE((SELECT r.role_name FROM assigned_role ar
+               JOIN user_role r ON r.role_id=ar.role_id
+               WHERE ar.u_id=u.u_id AND ar.ass_role_del=0
+               ORDER BY ar.ass_role_created_at DESC LIMIT 1),'') AS role_name,
+             (SELECT COUNT(DISTINCT DATE(a.login_timestamp))
+               FROM attendance_details a WHERE a.user_id=u.u_id) AS present_days,
+             (SELECT COUNT(DISTINCT CASE
+               WHEN LOWER(COALESCE(a.attendance_status,a.status,''))='absent'
+               THEN DATE(COALESCE(a.login_timestamp,a.login_time,a.in_time,a.date,a.attendance_date,a.attn_date))
+             END) FROM attendance_details a WHERE a.user_id=u.u_id) AS absent_days,
+             (SELECT MAX(a.login_timestamp)
+               FROM attendance_details a WHERE a.user_id=u.u_id) AS last_attendance
+           FROM user_details u
+           WHERE COALESCE(u.u_is_del,0)=0
+           ORDER BY u.u_fname,u.u_lname`
+        );
+        return res.json({success:true,status:'success',summary,attendance:[],data:summary});
+      }
+      case 'fetchattendance': case 'fetchAttendance': case 'mobile_fetchattendance': case 'attendance_under_user': case 'userattendance': case 'view-attendance-report': case 'attendance_in_range': case 'attendance_details_downloader': {
         const target=num(pick(b,'u_id','user_id','userId'))||me; if(target!==me && !await adminCheck(req)) return bad(res,'Forbidden',403);
         const from=text(pick(b,'from_date','start_date','date_from')), to=text(pick(b,'to_date','end_date','date_to'));
         let sql='SELECT * FROM attendance_details WHERE user_id=?'; const args=[target];
@@ -554,13 +599,68 @@ export async function legacyEndpoint(req,res,next){
         if(text(b.action)==='accept') await query('UPDATE user_details SET new_device_request=0 WHERE new_device_request=1');
         const rows=await query('SELECT u_id,new_device_request FROM user_details ORDER BY u_id'); return ok(res,rows,'Device requests fetched');
       }
-      case 'admin_analytics': case 'fetch_analytics': {
+      case 'admin_analytics': {
         if(!await adminCheck(req)) return bad(res,'Admin permission required',403);
         const [users]=await query('SELECT COUNT(*) total FROM user_details WHERE COALESCE(u_is_del,0)=0');
         const [attendance]=await query('SELECT COUNT(*) total FROM attendance_details WHERE DATE(login_timestamp)=CURDATE()');
         const [leaves]=await query("SELECT COUNT(*) total FROM leave_track_details WHERE LOWER(COALESCE(leave_track_status,'pending'))='pending'");
         const [expenses]=await query("SELECT COUNT(*) total FROM expense_track_details WHERE LOWER(COALESCE(expense_track_status,'pending'))='pending'");
         return ok(res,{users:users.total,attendance_today:attendance.total,pending_leaves:leaves.total,pending_expenses:expenses.total});
+      }
+      case 'fetch_analytics': {
+        const target=num(pick(b,'user_id','u_id'))||me;
+        if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);
+        const today=new Date().toISOString().slice(0,10);
+        const startDate=text(pick(b,'startDate','start_date','from_date'))||`${today.slice(0,7)}-01`;
+        const endDate=text(pick(b,'endDate','end_date','to_date'))||today;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(startDate)||!/^\d{4}-\d{2}-\d{2}$/.test(endDate)||startDate>endDate){
+          return bad(res,'Valid startDate and endDate are required');
+        }
+        const [stats]=await query(
+          `SELECT
+             COUNT(DISTINCT CASE
+               WHEN LOWER(COALESCE(attendance_status,status,''))<>'absent'
+               THEN DATE(COALESCE(login_timestamp,login_time,in_time,date,attendance_date,attn_date))
+             END) AS attended_days,
+             COUNT(DISTINCT CASE
+               WHEN LOWER(COALESCE(attendance_status,status,''))='absent'
+               THEN DATE(COALESCE(login_timestamp,login_time,in_time,date,attendance_date,attn_date))
+             END) AS absent_days,
+             COALESCE(SUM(CASE
+               WHEN COALESCE(logout_timestamp,logout_time,out_time) IS NOT NULL
+               THEN TIMESTAMPDIFF(MINUTE,COALESCE(login_timestamp,login_time,in_time),
+                 COALESCE(logout_timestamp,logout_time,out_time))
+               ELSE 0
+             END)/60,0) AS total_hours,
+             AVG(TIME_TO_SEC(TIME(COALESCE(login_timestamp,login_time,in_time)))) AS average_check_in,
+             AVG(TIME_TO_SEC(TIME(COALESCE(logout_timestamp,logout_time,out_time)))) AS average_check_out
+           FROM attendance_details
+           WHERE user_id=?
+             AND DATE(COALESCE(login_timestamp,login_time,in_time,date,attendance_date,attn_date)) BETWEEN ? AND ?`,
+          [target,startDate,endDate]
+        );
+        const attendedDays=Number(stats.attended_days||0);
+        const absentDays=Number(stats.absent_days||0);
+        const totalHours=Number(stats.total_hours||0);
+        const totalDays=attendedDays+absentDays;
+        const averageTime=value=>{
+          if(value===null||value===undefined) return null;
+          const seconds=Math.round(Number(value));
+          return `${String(Math.floor(seconds/3600)).padStart(2,'0')}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}`;
+        };
+        const data={
+          hours:{total:totalHours,daily_average:attendedDays?totalHours/attendedDays:0},
+          attendance:{present:attendedDays,absent:absentDays,rate:totalDays?Math.round(attendedDays/totalDays*100):0,trend:'+0%'},
+          timings:{average_checkin:averageTime(stats.average_check_in),average_checkout:averageTime(stats.average_check_out)},
+          date_range:{start_date:startDate,end_date:endDate}
+        };
+        return res.json({
+          success:true,status:'success',data,
+          totalHoursWorked:data.hours.total,dailyAvgWorkHours:data.hours.daily_average,
+          attendedDays:data.attendance.present,absentDays:data.attendance.absent,
+          attendanceRate:data.attendance.rate,avgCheckInTime:data.timings.average_checkin,
+          avgCheckOutTime:data.timings.average_check_out
+        });
       }
       case 'cash_calculator': {
         const target=num(pick(b,'user_id','u_id'))||me; if(target!==me&&!await adminCheck(req)) return bad(res,'Forbidden',403);

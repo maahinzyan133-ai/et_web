@@ -177,6 +177,7 @@ router.all(
     "/user_count",
     "/user_details",
     "/user_details_map_view",
+    "/user_attendance",
     "/user_expense_amount_change_api",
     "/user_role_fetcher",
     "/user_roles",

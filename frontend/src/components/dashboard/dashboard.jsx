@@ -454,12 +454,17 @@ export default function DashboardWeb() {
   }, []);
 
   const fetchUserCount = useCallback(async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token || Number(localStorage.getItem("roleId")) !== 1) return;
     try {
       const response = await fetch(
-        "/api/user_count"
+        "/api/user_count",
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       const result = await response.json();
-      setUserCount(result.user_count);
+      if (response.ok) {
+        setUserCount(result.data?.user_count ?? result.user_count ?? null);
+      }
     } catch (error) {
       console.error("Error fetching user count:", error);
     }
@@ -468,7 +473,8 @@ export default function DashboardWeb() {
   const fetchAnalytics = useCallback(async () => {
     try {
       const userId = localStorage.getItem("userid");
-      if (!userId) return;
+      const token = localStorage.getItem("authToken");
+      if (!userId || !token) return;
 
       const currentDate = new Date();
       const formattedDate = `${currentDate.getFullYear()}-${String(
@@ -476,11 +482,11 @@ export default function DashboardWeb() {
       ).padStart(2, "0")}`;
 
       const response = await fetch(
-        `/api/cash_calculator?user_id=${userId}&date=${formattedDate}`
+        `/api/cash_calculator?user_id=${encodeURIComponent(userId)}&date=${formattedDate}`,
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       const result = await response.json();
-      console.log("Analytics API result:", result); // <-- Add this line
 
       if (result.status === 200) {
         setAnalytics(result.data);
@@ -491,16 +497,19 @@ export default function DashboardWeb() {
   }, []);
 
   const fetchAttendanceStats = useCallback(async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
     try {
       const userId = localStorage.getItem("userid");
       if (!userId) return;
 
       // Example endpoint, adjust as per your backend
       const response = await fetch(
-        `/api/fetch_analytics?user_id=${userId}`
+        `/api/fetch_analytics?user_id=${encodeURIComponent(userId)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       const result = await response.json();
-      if (result.status === 200) {
+      if (response.ok && result.status === "success") {
         setAttendanceStats(result.data);
       }
     } catch (error) {
@@ -759,6 +768,7 @@ export default function DashboardWeb() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
           },
           body: JSON.stringify(loginData),
         }
@@ -807,6 +817,7 @@ export default function DashboardWeb() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
           },
           body: JSON.stringify(logoutData),
         }

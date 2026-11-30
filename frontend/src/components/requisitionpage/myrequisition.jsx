@@ -120,7 +120,9 @@ export default function MyRequisitions() {
         }
 
         const data = await response.json();
-        console.log("Fetched Requisitions:", data);
+        if (!Array.isArray(data)) {
+          throw new Error(data.message || "Invalid requisitions response");
+        }
 
         // Transform the data with proper field mapping
         const transformedData = data.map((item) => ({
@@ -139,7 +141,6 @@ export default function MyRequisitions() {
             item.submitted_to_full_name || "Not submitted",
         }));
 
-        console.log("Transformed Data:", transformedData);
         setRequisitions(transformedData);
         setFiltered(transformedData);
 

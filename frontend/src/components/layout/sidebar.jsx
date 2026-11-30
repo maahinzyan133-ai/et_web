@@ -258,7 +258,7 @@ const Sidebar = () => {
       .filter(Boolean);
 
     setFilteredMenuItems(filtered);
-  }, [showProjectWiseAttendance, storedRoleId]);
+  }, [showProjectWiseAttendance, showUserAttendance, storedRoleId]);
 
   // Add effect to handle active menu based on current path
   useEffect(() => {
@@ -280,11 +280,6 @@ const Sidebar = () => {
     });
   }, [location.pathname, filteredMenuItems]);
 
-  // Debug: Log state on every render
-  useEffect(() => {
-    console.log("[Render] showUserAttendance:", showUserAttendance);
-  }, [showUserAttendance]);
-
   useEffect(() => {
     const fetchProjectRoles = async () => {
       const userId = localStorage.getItem("userid");
@@ -302,49 +297,29 @@ const Sidebar = () => {
           }
         );
         const data = await response.json();
-        console.log("[API Response]", data);
         if (data.status === "success" && Array.isArray(data.data)) {
           if (data.data.length === 0) {
-            // Empty array: show User Attendance as per user_attendance roles
             setShowProjectWiseAttendance(false);
             setshowUserAttendance(true);
-            console.log(
-              "[Debug] API returned empty array, setshowUserAttendance(true)"
-            );
           } else if (
             data.data.some(
               (item) => item.proj_role_id === 1 || item.proj_role_id === 3
             )
           ) {
-            // Has project roles 1 or 3: show Project Wise Attendance
             setShowProjectWiseAttendance(true);
             setshowUserAttendance(false);
-            console.log(
-              "[Debug] API returned proj_role_id 1 or 3, setShowProjectWiseAttendance(true), setshowUserAttendance(false)"
-            );
           } else {
-            // Has other roles: show User Attendance
             setShowProjectWiseAttendance(false);
             setshowUserAttendance(true);
-            console.log(
-              "[Debug] API returned other roles, setshowUserAttendance(true)"
-            );
           }
         } else {
-          // API did not return success: show User Attendance
           setShowProjectWiseAttendance(false);
           setshowUserAttendance(true);
-          console.log(
-            "[Debug] API did not return success, setshowUserAttendance(true)"
-          );
         }
       } catch (err) {
         setShowProjectWiseAttendance(false);
         setshowUserAttendance(true);
-        console.log(
-          "[Debug] API call failed, setshowUserAttendance(true)",
-          err
-        );
+        console.error("Could not load project roles for the attendance menu:", err);
       }
     };
     fetchProjectRoles();

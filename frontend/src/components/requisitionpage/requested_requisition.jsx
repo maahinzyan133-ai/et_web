@@ -95,7 +95,7 @@ const RequisitionsWeb = () => {
           const transformedData = userRequisitions.map((item) => ({
             id: item.requisition_id.toString(),
             requisition_id: item.requisition_id,
-            employee: item.created_by_full_name,
+            employee: item.created_by_full_name || [item.user_first_name, item.user_last_name].filter(Boolean).join(" ") || "Unknown employee",
             requisition_title: item.requisition_title,
             requisition_type: getRequisitionType(item.requisition_type),
             requisition_date: formatDate(item.requisition_date),
@@ -210,8 +210,8 @@ const RequisitionsWeb = () => {
 
   const filteredRequisitions = requisitions.filter((requisition) => {
     const matchesSearch =
-      requisition.employee.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      requisition.requisition_title
+      String(requisition.employee || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(requisition.requisition_title || "")
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
 

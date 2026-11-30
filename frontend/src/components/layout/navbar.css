@@ -350,8 +350,7 @@
         position: fixed;
         top: calc(var(--navbar-height) - 0.25rem);
         right: 1rem;
-        width: calc(50vw - 2rem);
-        max-width: 300px;
+        width: min(320px, calc(100vw - 2rem));
         background: #ffffff;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         border-radius: 12px;

@@ -75,8 +75,8 @@ const MyProjects = () => {
         // Calculate stats
         setStats({
           total: data.projects.length,
-          ongoing: data.projects.filter(p => p.status.toLowerCase() === "ongoing").length,
-          completed: data.projects.filter(p => p.status.toLowerCase() === "complete").length
+          ongoing: data.projects.filter(p => String(p.status || "").toLowerCase() === "ongoing").length,
+          completed: data.projects.filter(p => String(p.status || "").toLowerCase() === "complete").length
         });
       } else {
         setProjects([]);
