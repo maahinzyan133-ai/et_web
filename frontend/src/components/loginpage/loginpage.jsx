@@ -285,7 +285,7 @@ const LoginWeb = () => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#1976d2',
+                  color: '#1b9c8a',
                   fontSize: '15px',
                   fontWeight: 500,
                   textDecoration: 'underline',
@@ -332,7 +332,7 @@ const LoginWeb = () => {
             alignItems: 'center',
           }}
         >
-          <h2 style={{ color: '#1976d2', marginBottom: 16 }}>Forgot Password</h2>
+          <h2 style={{ color: '#1b9c8a', marginBottom: 16 }}>Forgot Password</h2>
           {!otpSent && (
             <>
               <input
@@ -413,9 +413,9 @@ const LoginWeb = () => {
             className="login-button"
             style={{
               background: '#fff',
-              color: '#1976d2',
+              color: '#1b9c8a',
               marginTop: 10,
-              border: '1px solid #1976d2',
+              border: '1px solid #1b9c8a',
             }}
             onClick={() => {
               setShowForgotModal(false);
