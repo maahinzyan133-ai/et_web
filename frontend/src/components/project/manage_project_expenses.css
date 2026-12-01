@@ -1,7 +1,7 @@
 /* manage_project_expenses.css (Project Management Dashboard Styles) */
 :root {
-  --primary-color: #6366f1; /* Indigo */
-  --primary-color-dark: #4f46e5;
+  --primary-color: #1b9c8a; /* Indigo */
+  --primary-color-dark: #117a6b;
   --primary-color-light: #e0e7ff;
   --success-color: #22c55e; /* Green */
   --warning-color: #f59e0b; /* Amber */
@@ -71,14 +71,14 @@
   width: 72px;
   height: 72px;
   border: 8px solid rgba(229, 231, 235, 0.3);
-  border-top: 8px solid #6366f1;
-  border-bottom: 8px solid #6366f1;
+  border-top: 8px solid #1b9c8a;
+  border-bottom: 8px solid #1b9c8a;
   border-radius: 50%;
   animation: 
     spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite,
     pulse 1.5s ease-in-out infinite alternate;
   box-shadow: 
-    0 0 20px 4px rgba(99, 102, 241, 0.15),
+    0 0 20px 4px rgba(27, 156, 138, 0.15),
     inset 0 0 12px rgba(255, 255, 255, 0.8);
   position: relative;
 }
@@ -104,7 +104,7 @@
   right: -8px;
   bottom: -8px;
   border-radius: 50%;
-  border: 2px solid rgba(99, 102, 241, 0.1);
+  border: 2px solid rgba(27, 156, 138, 0.1);
 }
 
 @keyframes spin {
@@ -116,8 +116,8 @@
   0% { 
     opacity: 0.9;
     transform: scale(0.98);
-    border-top-color: #6366f1;
-    border-bottom-color: #6366f1;
+    border-top-color: #1b9c8a;
+    border-bottom-color: #1b9c8a;
   }
   100% { 
     opacity: 1;
@@ -132,8 +132,8 @@
   100% { transform: rotate(360deg); }
 }
 @keyframes pulse {
-  0% { box-shadow: 0 0 16px 2px #6366f133; }
-  100% { box-shadow: 0 0 32px 8px #6366f155; }
+  0% { box-shadow: 0 0 16px 2px #1b9c8a33; }
+  100% { box-shadow: 0 0 32px 8px #1b9c8a55; }
 }
 
 
@@ -1117,7 +1117,7 @@
   justify-content: center;
 }
 .expense-label {
-  color: #6366f1;
+  color: #1b9c8a;
   font-weight: 600;
   margin-right: 0.5rem;
 }
@@ -1141,7 +1141,7 @@
 }
 .expense-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #6366f1 60%, #818cf8 100%);
+  background: linear-gradient(90deg, #1b9c8a 60%, #3bc4b0 100%);
   border-radius: 4px;
   transition: width 0.4s cubic-bezier(.4,2,.6,1);
 }
@@ -1152,12 +1152,12 @@
 }
 .clickable-project-card:hover, .clickable-project-card:focus {
   box-shadow: 0 6px 20px 0 rgba(99,102,241,0.18);
-  border-color: #6366f1;
+  border-color: #1b9c8a;
   transform: translateY(-3px) scale(1.025);
   outline: none;
 }
 .clickable-project-card:focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid #1b9c8a;
   outline-offset: 2px;
 }
 

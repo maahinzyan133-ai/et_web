@@ -50,10 +50,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.1));
+  background: linear-gradient(135deg, rgba(27, 156, 138, 0.1), rgba(17, 122, 107, 0.1));
   box-shadow:
-    0 4px 6px -1px rgba(99, 102, 241, 0.2),
-    0 2px 4px -1px rgba(99, 102, 241, 0.1);
+    0 4px 6px -1px rgba(27, 156, 138, 0.2),
+    0 2px 4px -1px rgba(27, 156, 138, 0.1);
 }
 
 .myexpenses-stat-info h3 {
@@ -92,13 +92,13 @@
   padding: 1rem 1.5rem;
   border-radius: 16px;
   margin-bottom: 1.5rem;
-  border: 2px solid rgba(99, 102, 241, 0.2);
+  border: 2px solid rgba(27, 156, 138, 0.2);
   transition: all 0.3s ease;
 }
 
 .myexpenses-myleavessearch-container:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+  border-color: #1b9c8a;
+  box-shadow: 0 0 0 4px rgba(27, 156, 138, 0.1);
   transform: translateY(-1px);
 }
 
@@ -118,7 +118,7 @@
 
 .myexpenses-myleavesfilter-button {
   padding: 0.75rem 1.5rem;
-  border: 2px solid rgba(99, 102, 241, 0.2);
+  border: 2px solid rgba(27, 156, 138, 0.2);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.9);
   color: #475569;
@@ -130,18 +130,18 @@
 }
 
 .myexpenses-myleavesfilter-button:hover {
-  background: rgba(99, 102, 241, 0.05);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(27, 156, 138, 0.05);
+  border-color: rgba(27, 156, 138, 0.3);
   transform: translateY(-1px);
 }
 
 .myexpenses-myleavesfilter-button.active {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
   border-color: transparent;
   color: white;
   box-shadow:
-    0 4px 6px -1px rgba(99, 102, 241, 0.2),
-    0 2px 4px -1px rgba(99, 102, 241, 0.1);
+    0 4px 6px -1px rgba(27, 156, 138, 0.2),
+    0 2px 4px -1px rgba(27, 156, 138, 0.1);
 }
 
 /* --- MyExpenses Card Styles: Unified Design (Match All Expenses) --- */
@@ -167,7 +167,7 @@
 .myexpensescard:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: rgba(27, 156, 138, 0.2);
 }
 .myexpensescard[data-status="Approved"] {  
   background: linear-gradient(145deg, #f0fdf4, #dcfce7);
@@ -434,9 +434,9 @@
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
 .myexpenses-view-btn.active, .myexpenses-view-btn:hover {
-  background: #6366f1;
+  background: #1b9c8a;
   color: #fff;
-  border-color: #6366f1;
+  border-color: #1b9c8a;
 }
 .myexpenses-table-container {
   width: 100%;

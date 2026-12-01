@@ -401,7 +401,7 @@
   margin-top: 1rem;
   padding: 0.5rem 1.25rem;
   width: 10rem;
-  background: linear-gradient(90deg, #6366f1 60%, #818cf8 100%);
+  background: linear-gradient(90deg, #1b9c8a 60%, #3bc4b0 100%);
   color: #fff;
   border: none;
   border-radius: 0.5rem;
@@ -413,7 +413,7 @@
   outline: none;
 }
 .card-view-details-button:hover, .card-view-details-button:focus {
-  background: linear-gradient(90deg, #4f46e5 60%, #6366f1 100%);
+  background: linear-gradient(90deg, #117a6b 60%, #1b9c8a 100%);
   box-shadow: 0 4px 16px rgba(99,102,241,0.15);
   transform: translateY(-2px) scale(1.03);
 }

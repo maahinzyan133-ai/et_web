@@ -21,7 +21,7 @@
   backdrop-filter: blur(10px);
   border-radius: 32px;
   padding: 2rem 2.5rem;
-  box-shadow: 0 8px 24px 0 rgba(99, 102, 241, 0.10), 0 2px 8px 0 rgba(99, 102, 241, 0.08);
+  box-shadow: 0 8px 24px 0 rgba(27, 156, 138, 0.10), 0 2px 8px 0 rgba(27, 156, 138, 0.08);
   border: 1.5px solid rgba(255, 255, 255, 0.8);
 }
 .title {
@@ -45,7 +45,7 @@
   border-radius: 28px;
   padding: 2.5rem 2rem 2rem 2rem;
   margin-bottom: 2.5rem;
-  box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.13), 0 2px 8px 0 rgba(99, 102, 241, 0.09);
+  box-shadow: 0 8px 32px 0 rgba(27, 156, 138, 0.13), 0 2px 8px 0 rgba(27, 156, 138, 0.09);
   border: 1.5px solid #ede9fe;
   max-width: 800px;
   margin-left: auto;
@@ -54,7 +54,7 @@
 }
 .modern-card:hover {
   transform: translateY(-6px) scale(1.015);
-  box-shadow: 0 16px 48px 0 rgba(99, 102, 241, 0.18), 0 4px 16px 0 rgba(99, 102, 241, 0.13);
+  box-shadow: 0 16px 48px 0 rgba(27, 156, 138, 0.18), 0 4px 16px 0 rgba(27, 156, 138, 0.13);
 }
 
 .filters-section {
@@ -139,7 +139,7 @@
 }
 .input-select:focus, .input-date:focus {
   border-color: #6552f7;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+  box-shadow: 0 0 0 3px rgba(27, 156, 138, 0.08);
 }
 .floating-label label {
   position: absolute;
@@ -225,7 +225,7 @@
   padding: 2rem 2rem 2.5rem 2rem;
   border-radius: 28px;
   background: rgba(255,255,255,0.97);
-  box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.10), 0 2px 8px 0 rgba(99, 102, 241, 0.08);
+  box-shadow: 0 8px 32px 0 rgba(27, 156, 138, 0.10), 0 2px 8px 0 rgba(27, 156, 138, 0.08);
   border: 1.5px solid #ede9fe;
   max-width: 800px;
   margin-left: auto;

@@ -20,7 +20,7 @@
   width: 800px;
   height: 800px;
   border-radius: 50%;
-  background: linear-gradient(45deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.1));
+  background: linear-gradient(45deg, rgba(27, 156, 138, 0.1), rgba(17, 122, 107, 0.1));
   z-index: 0;
 }
 
@@ -72,9 +72,9 @@
   transform: translateX(-50%);
   width: 120px;
   height: 4px;
-  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  background: linear-gradient(90deg, #1b9c8a, #117a6b);
   border-radius: 2px;
-  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 2px 4px rgba(27, 156, 138, 0.3);
 }
 
 /* Search Section */
@@ -92,13 +92,13 @@
   gap: 0.75rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   margin: 0 auto;
-  border: 2px solid rgba(99, 102, 241, 0.2);
+  border: 2px solid rgba(27, 156, 138, 0.2);
   transition: all 0.3s ease;
 }
 
 .search-container:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  border-color: #1b9c8a;
+  box-shadow: 0 4px 12px rgba(27, 156, 138, 0.2);
 }
 
 .search-input {
@@ -129,7 +129,7 @@
 
 .clear-button:hover {
   background-color: #f1f5f9;
-  color: #4f46e5;
+  color: #117a6b;
 }
 
 /* Reports Grid */
@@ -190,8 +190,8 @@
 
 .report-time {
   font-size: 0.75rem;
-  color: #6366f1;
-  background: rgba(99, 102, 241, 0.1);
+  color: #1b9c8a;
+  background: rgba(27, 156, 138, 0.1);
   padding: 0.25rem 0.5rem;
   border-radius: 8px;
   white-space: nowrap;
@@ -229,7 +229,7 @@
 }
 
 .spinner {
-  color: #6366f1;
+  color: #1b9c8a;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
 }
@@ -280,9 +280,9 @@
 
 .pagination-button:hover:not(:disabled) {
   background-color: #f8fafc;
-  border-color: #6366f1;
+  border-color: #1b9c8a;
   transform: translateY(-2px);
-  box-shadow: 0 4px 6px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 4px 6px rgba(27, 156, 138, 0.1);
 }
 
 .pagination-button:disabled {
@@ -406,7 +406,7 @@
 
 .close-button:hover {
   background-color: #f1f5f9;
-  color: #4f46e5;
+  color: #117a6b;
   transform: rotate(90deg);
 }
 
@@ -436,8 +436,8 @@
 }
 
 .detail-icon {
-  color: #6366f1;
-  background: rgba(99, 102, 241, 0.1);
+  color: #1b9c8a;
+  background: rgba(27, 156, 138, 0.1);
   padding: 0.75rem;
   border-radius: 12px;
   display: flex;

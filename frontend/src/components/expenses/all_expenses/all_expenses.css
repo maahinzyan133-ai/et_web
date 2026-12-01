@@ -54,7 +54,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, rgba(27, 156, 138, 0.1), rgba(79, 70, 229, 0.1));
+    background: linear-gradient(135deg, rgba(27, 156, 138, 0.1), rgba(17, 122, 107, 0.1));
     transition: all 0.3s ease;
 }
 

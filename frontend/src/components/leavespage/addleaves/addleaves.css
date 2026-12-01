@@ -28,18 +28,18 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     color: white;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 500;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 4px rgba(99, 102, 241, 0.1);
+    box-shadow: 0 2px 4px rgba(27, 156, 138, 0.1);
 }
 
 .file-label:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 6px rgba(27, 156, 138, 0.2);
 }
 
 .file-list {
@@ -95,19 +95,19 @@
     font-size: 0.95rem;
     font-weight: 600;
     color: white;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 6px rgba(27, 156, 138, 0.2);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .submit-button:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 8px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 6px 8px rgba(27, 156, 138, 0.3);
 }
 
 .submit-button:disabled {
@@ -305,7 +305,7 @@
 
 /* Leave Policy Button Styles */
 .leave-policy-btn {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -313,7 +313,7 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.13);
+    box-shadow: 0 2px 6px rgba(27, 156, 138, 0.13);
     transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
     letter-spacing: 0.5px;
     outline: none;
@@ -323,8 +323,8 @@
 }
 
 .leave-policy-btn:hover, .leave-policy-btn:focus {
-    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.18);
+    background: linear-gradient(135deg, #117a6b 0%, #1b9c8a 100%);
+    box-shadow: 0 4px 12px rgba(27, 156, 138, 0.18);
     transform: translateY(-2px) scale(1.03);
 }
 
@@ -364,7 +364,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(90deg, #1b9c8a 0%, #117a6b 100%);
   padding: 1.2rem 2rem 1.2rem 1.5rem;
   border-radius: 18px 18px 0 0;
   box-shadow: 0 2px 8px rgba(99,102,241,0.08);
@@ -425,9 +425,9 @@
 .leave-policy-note {
   margin-top: 1.1em;
   font-size: 0.99rem;
-  color: #6366f1;
+  color: #1b9c8a;
   background: #f4f6ff;
-  border-left: 4px solid #6366f1;
+  border-left: 4px solid #1b9c8a;
   padding: 0.7em 1em;
   border-radius: 6px;
 }

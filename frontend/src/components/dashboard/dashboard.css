@@ -704,7 +704,7 @@ body {
     spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite,
     pulse 1.5s ease-in-out infinite alternate;
   box-shadow: 
-    0 0 20px 4px rgba(99, 102, 241, 0.15),
+    0 0 20px 4px rgba(27, 156, 138, 0.15),
     inset 0 0 12px rgba(255, 255, 255, 0.8);
   position: relative;
 }
@@ -730,7 +730,7 @@ body {
   right: -8px;
   bottom: -8px;
   border-radius: 50%;
-  border: 2px solid rgba(99, 102, 241, 0.1);
+  border: 2px solid rgba(27, 156, 138, 0.1);
 }
 
 @keyframes spin {

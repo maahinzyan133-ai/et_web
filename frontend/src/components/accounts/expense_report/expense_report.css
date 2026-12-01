@@ -206,7 +206,7 @@ label {
 }
 
 .modal-close {
-  background: #6366f1;
+  background: #1b9c8a;
   color: white;
   border: none;
   border-radius: 6px;
@@ -217,7 +217,7 @@ label {
 }
 
 .modal-close:hover {
-  background: #4f46e5;
+  background: #117a6b;
 }
 
 /* Date Pickers */
@@ -382,7 +382,7 @@ label {
 
 .back-button {
   background: #e0e7ff;
-  color: #4f46e5;
+  color: #117a6b;
   border: none;
   padding: 10px 15px;
   border-radius: 8px;

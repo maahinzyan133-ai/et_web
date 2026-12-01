@@ -13,7 +13,7 @@
   align-items: center;
   cursor: pointer;
   font-weight: 500;
-  color: #6366f1;
+  color: #1b9c8a;
   background: none;
   border: none;
   padding: 0 6px;
@@ -166,13 +166,13 @@
     background: rgba(248, 250, 252, 0.9);
     padding: 0.875rem 1.25rem;
     border-radius: 16px;
-    border: 2px solid rgba(99, 102, 241, 0.2);
+    border: 2px solid rgba(27, 156, 138, 0.2);
     transition: all 0.3s ease;
 }
 
 .requestedexpensessearch-container:focus-within {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    border-color: #1b9c8a;
+    box-shadow: 0 0 0 4px rgba(27, 156, 138, 0.1);
     transform: translateY(-1px);
 }
 
@@ -192,7 +192,7 @@
 .requestedexpensesfilter-button {
     padding: 0.875rem 1.25rem;
     background: rgba(248, 250, 252, 0.9);
-    border: 2px solid rgba(99, 102, 241, 0.2);
+    border: 2px solid rgba(27, 156, 138, 0.2);
     border-radius: 16px;
     color: #475569;
     font-size: 0.9375rem;
@@ -209,8 +209,8 @@
 }
 
 .requestedexpensesfilter-button:hover {
-    background-color: rgba(99, 102, 241, 0.05);
-    border-color: rgba(99, 102, 241, 0.3);
+    background-color: rgba(27, 156, 138, 0.05);
+    border-color: rgba(27, 156, 138, 0.3);
     transform: translateY(-1px);
 }
 
@@ -252,8 +252,8 @@
 }
 
 .date-filter-button.active {
-    background-color: #6366f1;
-    border-color: #6366f1;
+    background-color: #1b9c8a;
+    border-color: #1b9c8a;
     color: white;
 }
 
@@ -670,7 +670,7 @@
     width: 40px;
     height: 40px;
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #6366f1;
+    border-top: 4px solid #1b9c8a;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -706,7 +706,7 @@
 
 .retry-button {
     padding: 0.75rem 1.5rem;
-    background-color: #6366f1;
+    background-color: #1b9c8a;
     color: white;
     border: none;
     border-radius: 0.5rem;
@@ -717,7 +717,7 @@
 }
 
 .retry-button:hover {
-    background-color: #4f46e5;
+    background-color: #117a6b;
 }
 
 /* Action Buttons in Table */
@@ -783,7 +783,7 @@
 .requestedexpenses-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: rgba(27, 156, 138, 0.2);
 }
 
 .requestedexpenses-card[data-status="Approved"] {
@@ -1064,7 +1064,7 @@
   bottom: 1rem;
   z-index: 2;
   padding: 0.5rem 1.25rem;
-  background: linear-gradient(90deg, #6366f1 60%, #818cf8 100%);
+  background: linear-gradient(90deg, #1b9c8a 60%, #3bc4b0 100%);
   color: #fff;
   border: none;
   border-radius: 0.5rem;
@@ -1076,7 +1076,7 @@
   outline: none;
 }
 .view-details-button:hover, .view-details-button:focus {
-  background: linear-gradient(90deg, #4f46e5 60%, #6366f1 100%);
+  background: linear-gradient(90deg, #117a6b 60%, #1b9c8a 100%);
   box-shadow: 0 4px 16px rgba(99,102,241,0.15);
   transform: translateY(-2px) scale(1.03);
 }

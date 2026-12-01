@@ -333,6 +333,238 @@ body.sidebar-open .sidebar-overlay { display: block; }
   }
 }
 
+/* ============================================================
+   Global UI polish layer — search bars, buttons, tabs, tables
+   Applies a consistent professional look across every page.
+   ============================================================ */
+
+/* --- Search bars (all naming variants) --- */
+.content-wrapper :is(.user-search-container, .search-container, .allexpense-search-container, .requisition-search-container, .myexpense-search-container, .myleave-search-container, .workreport-search-container) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  min-width: 0;
+}
+
+.content-wrapper :is(.user-search-container, .search-container, .allexpense-search-container, .requisition-search-container, .myexpense-search-container, .myleave-search-container, .workreport-search-container):focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(27, 156, 138, 0.12);
+}
+
+.content-wrapper :is(.user-search-container, .search-container, .allexpense-search-container, .requisition-search-container, .myexpense-search-container, .myleave-search-container, .workreport-search-container) svg {
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.content-wrapper :is(.search-input, .allexpense-search-input, .requisition-search-input) {
+  border: none;
+  background: none;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  min-width: 0;
+}
+
+.content-wrapper :is(.search-input, .allexpense-search-input, .requisition-search-input)::placeholder {
+  color: #94a3b8;
+}
+
+/* --- Primary action buttons --- */
+.content-wrapper :is(.login-button, .submit-button, .save-button, .confirm-button, .view-button, .view-btn, .export-button, .download-button, .add-button, .filter-button, .allexpense-filter-button, .requisition-filter-button, .allexpense-date-filter-button, .allexpense-view-button, .retry-button, .allexpense-retry-button) {
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 20px;
+  border-radius: 10px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.content-wrapper :is(.login-button, .submit-button, .save-button, .confirm-button, .view-button, .view-btn, .allexpense-view-button, .add-button) {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(27, 156, 138, 0.22);
+}
+
+.content-wrapper :is(.login-button, .submit-button, .save-button, .confirm-button, .view-button, .view-btn, .allexpense-view-button, .add-button):hover {
+  box-shadow: 0 6px 18px rgba(27, 156, 138, 0.3);
+}
+
+/* Secondary / neutral buttons */
+.content-wrapper :is(.export-button, .download-button, .filter-button, .allexpense-filter-button, .requisition-filter-button, .allexpense-date-filter-button, .retry-button, .allexpense-retry-button, .reset-button, .clear-button, .allexpense-clear-button) {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  border: 1px solid rgba(27, 156, 138, 0.25);
+}
+
+.content-wrapper :is(.export-button, .download-button, .filter-button, .allexpense-filter-button, .requisition-filter-button, .allexpense-date-filter-button, .retry-button, .allexpense-retry-button, .reset-button, .clear-button, .allexpense-clear-button):hover {
+  background: #d9efe9;
+}
+
+.content-wrapper :is(.allexpense-date-filter-button.active, .filter-button.active, .requisition-filter-button.active) {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Cancel / close / danger buttons */
+.content-wrapper :is(.close-button, .cancel-button, .allexpense-close-button, .requisition-close-button, .delete-button, .reject-button, .logout-button) {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.content-wrapper :is(.close-button, .cancel-button, .allexpense-close-button, .requisition-close-button, .delete-button, .reject-button, .logout-button):hover {
+  background: #fee2e2;
+}
+
+/* --- Tabs --- */
+.content-wrapper .tabs-container {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.content-wrapper .tabs-container::-webkit-scrollbar { display: none; }
+
+.content-wrapper .tab {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+  white-space: nowrap;
+  min-height: 40px;
+}
+
+.content-wrapper .tab:hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.content-wrapper .tab.active {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(27, 156, 138, 0.25);
+}
+
+/* --- Status badges --- */
+.content-wrapper :is(.status-badge, .dashboard-status-badge) {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* --- Filter dropdown panels --- */
+.content-wrapper :is(.allexpense-filter-dropdown, .requisition-filter-dropdown, .filter-dropdown) {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(27, 45, 70, 0.16);
+  overflow: hidden;
+}
+
+.content-wrapper :is(.allexpense-filter-dropdown button, .requisition-filter-dropdown button, .filter-dropdown button) {
+  color: var(--ink-soft);
+}
+
+.content-wrapper :is(.allexpense-filter-dropdown button, .requisition-filter-dropdown button, .filter-dropdown button):hover {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+/* ============================================================
+   Global mobile responsiveness — every page
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .content-wrapper :is(.allexpense-filters-section, .requisition-filters-section, .allexpense-filters, .filters-section) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .content-wrapper :is(.allexpense-filters-section, .requisition-filters-section, .allexpense-filters, .filters-section) > * {
+    width: 100%;
+  }
+
+  .content-wrapper .tabs-container {
+    border-radius: 10px;
+  }
+
+  .content-wrapper .tab {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .content-wrapper :is(.allexpense-expenses-grid, .requisition-requisitions-grid, .cards-grid) {
+    grid-template-columns: 1fr !important;
+  }
+
+  .content-wrapper :is(.allexpense-date-filter-buttons, .date-filter-buttons) {
+    gap: 8px;
+  }
+
+  .content-wrapper :is(.allexpense-date-filter-button, .date-filter-button) {
+    padding: 9px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .content-wrapper :is(.user-search-container, .search-container, .allexpense-search-container, .requisition-search-container, .myexpense-search-container, .myleave-search-container, .workreport-search-container) {
+    padding: 9px 12px;
+    border-radius: 10px;
+  }
+
+  .content-wrapper :is(.search-input, .allexpense-search-input, .requisition-search-input) {
+    font-size: 0.9rem;
+  }
+
+  .content-wrapper :is(.login-button, .submit-button, .save-button, .confirm-button, .view-button, .view-btn, .export-button, .download-button, .add-button, .filter-button, .allexpense-filter-button, .requisition-filter-button, .allexpense-view-button, .close-button, .cancel-button, .allexpense-close-button, .requisition-close-button) {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  .content-wrapper :is(.allexpense-action-buttons, .action-buttons-group, .actions) {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .content-wrapper :is(.allexpense-action-buttons, .action-buttons-group, .actions) > * {
+    width: 100%;
+  }
+
+  /* Compact tables on small screens */
+  .content-wrapper thead th,
+  .content-wrapper td {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

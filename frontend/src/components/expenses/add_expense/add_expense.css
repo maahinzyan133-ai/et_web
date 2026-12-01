@@ -94,19 +94,19 @@ body {
 }
 
 .expense-form-container::-webkit-scrollbar-thumb {
-    background: #6366f1;
+    background: #1b9c8a;
     border-radius: 4px;
     transition: background 0.2s ease;
 }
 
 .expense-form-container::-webkit-scrollbar-thumb:hover {
-    background: #4f46e5;
+    background: #117a6b;
 }
 
 /* For Firefox */
 .expense-form-container {
     scrollbar-width: thin;
-    scrollbar-color: #6366f1 #f1f5f9;
+    scrollbar-color: #1b9c8a #f1f5f9;
 }
 
 /* Decorative Background Elements */
@@ -118,7 +118,7 @@ body {
     /* Responsive size for decorative elements */
     height: clamp(250px, 40vw, 600px);
     border-radius: 50%;
-    background: linear-gradient(45deg, rgba(99, 102, 241, 0.07), rgba(79, 70, 229, 0.07));
+    background: linear-gradient(45deg, rgba(27, 156, 138, 0.07), rgba(17, 122, 107, 0.07));
     /* Softer gradient */
     z-index: 0;
     pointer-events: none;
@@ -192,9 +192,9 @@ body {
     transform: translateX(-50%);
     width: 100px;
     height: 3px;
-    background: linear-gradient(90deg, #6366f1, #4f46e5);
+    background: linear-gradient(90deg, #1b9c8a, #117a6b);
     border-radius: 1.5px;
-    box-shadow: 0 1px 3px rgba(99, 102, 241, 0.25);
+    box-shadow: 0 1px 3px rgba(27, 156, 138, 0.25);
 }
 
 .user-form-section {
@@ -232,7 +232,7 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #6366f1, #4f46e5);
+    background: linear-gradient(90deg, #1b9c8a, #117a6b);
     opacity: 0;
     transition: opacity 0.3s ease;
     border-top-left-radius: 16px;
@@ -282,7 +282,7 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #6366f1, #4f46e5);
+    background: linear-gradient(90deg, #1b9c8a, #117a6b);
     opacity: 0;
     transition: opacity 0.3s ease;
     border-top-left-radius: 16px;
@@ -302,7 +302,7 @@ body {
     /* Darker, professional blue-gray */
     /* margin-bottom: .5rem; */
     /* padding-bottom: 0.875rem; */
-    border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    border-bottom: 1px solid rgba(27, 156, 138, 0.15);
     /* Softer border */
     position: relative;
     letter-spacing: -0.2px;
@@ -315,7 +315,7 @@ body {
     left: 0;
     width: 70px;
     height: 2px;
-    background: linear-gradient(90deg, #6366f1, #4f46e5);
+    background: linear-gradient(90deg, #1b9c8a, #117a6b);
     border-radius: 1px;
 }
 
@@ -349,7 +349,7 @@ body {
 }
 
 .personal-info-table thead {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
 }
 
 .info-th th {
@@ -429,7 +429,7 @@ body {
     color: #2c3e50;
     margin-bottom: 0;
     padding-bottom: 0.875rem;
-    border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    border-bottom: 1px solid rgba(27, 156, 138, 0.15);
     position: relative;
     letter-spacing: -0.2px;
 }
@@ -441,7 +441,7 @@ body {
     left: 0;
     width: 70px;
     height: 2px;
-    background: linear-gradient(90deg, #6366f1, #4f46e5);
+    background: linear-gradient(90deg, #1b9c8a, #117a6b);
     border-radius: 1px;
 }
 
@@ -464,7 +464,7 @@ body {
 }
 
 .expense-form-table thead {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
 }
 
 .expense-form-th th {
@@ -519,8 +519,8 @@ body {
 
 .expense-form-input:focus {
     outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    border-color: #117a6b;
+    box-shadow: 0 0 0 2px rgba(17, 122, 107, 0.1);
 }
 
 .expense-form-textarea {
@@ -539,8 +539,8 @@ body {
 
 .expense-form-textarea:focus {
     outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    border-color: #117a6b;
+    box-shadow: 0 0 0 2px rgba(17, 122, 107, 0.1);
 }
 
 .expense-form-additional {
@@ -594,8 +594,8 @@ body {
 
 .expense-form-select:focus {
     outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    border-color: #117a6b;
+    box-shadow: 0 0 0 2px rgba(17, 122, 107, 0.1);
 }
 
 .expense-form-select option {
@@ -682,10 +682,10 @@ textarea:focus,
 .date-input:focus-within {
     /* For custom date picker */
     outline: none;
-    border-color: #4f46e5;
+    border-color: #117a6b;
     /* Primary accent color for focus */
     box-shadow:
-        0 0 0 3px rgba(79, 70, 229, 0.12),
+        0 0 0 3px rgba(17, 122, 107, 0.12),
         /* Softer focus ring */
         inset 0 1px 2px rgba(0, 0, 0, 0.04);
     /* transform: translateY(-1px); /* Optional: subtle lift on focus */
@@ -748,8 +748,8 @@ textarea {
 
 .date-input:focus {
     outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    border-color: #117a6b;
+    box-shadow: 0 0 0 3px rgba(17, 122, 107, 0.12);
 }
 
 /* Style the calendar icon in the date input */
@@ -802,20 +802,20 @@ textarea {
     align-items: center;
     gap: 0.6rem;
     padding: 0.875rem 1.25rem;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     color: white;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.25s ease;
     font-weight: 500;
-    box-shadow: 0 3px 5px -1px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 3px 5px -1px rgba(27, 156, 138, 0.2);
     width: 100%;
     justify-content: center;
 }
 
 .file-label:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 10px -2px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 5px 10px -2px rgba(27, 156, 138, 0.3);
 }
 
 /* Validation Styles */
@@ -890,7 +890,7 @@ textarea {
 
 .file-preview:hover,
 .image-preview:hover {
-    border-color: #4f46e5;
+    border-color: #117a6b;
     background: #f0f4ff;
 }
 
@@ -962,9 +962,9 @@ textarea {
 }
 
 .add-expense-button {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1b9c8a 0%, #117a6b 100%);
     color: white;
-    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.15);
+    box-shadow: 0 4px 6px -1px rgba(17, 122, 107, 0.2), 0 2px 4px -1px rgba(17, 122, 107, 0.15);
 }
 
 .submit-all-button {
@@ -1076,7 +1076,7 @@ textarea {
 .expense-item:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.08), 0 3px 7px -2px rgba(0, 0, 0, 0.06);
-    border-color: rgba(79, 70, 229, 0.3);
+    border-color: rgba(17, 122, 107, 0.3);
     /* Accent border on hover */
 }
 
@@ -1317,8 +1317,8 @@ textarea {
 
 .search-bar input:focus {
     outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    border-color: #117a6b;
+    box-shadow: 0 0 0 2px rgba(17, 122, 107, 0.1);
     /* Softer focus */
     /* transform: translateY(-1px); /* Optional */
 }
@@ -1369,16 +1369,16 @@ textarea {
     background: #f0f4ff;
     /* Light accent on hover */
     /* transform: translateX(5px); /* Optional hover effect */
-    /* border-color: rgba(99, 102, 241, 0.15); /* Optional */
+    /* border-color: rgba(27, 156, 138, 0.15); /* Optional */
 }
 
 .modal-item.selected {
-    background: rgba(79, 70, 229, 0.1);
+    background: rgba(17, 122, 107, 0.1);
     /* Clearer selected state */
-    color: #4f46e5;
+    color: #117a6b;
     /* Accent color for text */
     font-weight: 500;
-    border-color: rgba(79, 70, 229, 0.2);
+    border-color: rgba(17, 122, 107, 0.2);
 }
 
 /* Loading States - Dashboard Style */
@@ -1402,14 +1402,14 @@ textarea {
   width: 4.5rem;
   height: 4.5rem;
   border: 8px solid rgba(229, 231, 235, 0.3);
-  border-top: 8px solid #6366f1;
-  border-bottom: 8px solid #6366f1;
+  border-top: 8px solid #1b9c8a;
+  border-bottom: 8px solid #1b9c8a;
   border-radius: 50%;
   animation: 
     spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite,
     pulse 1.5s ease-in-out infinite alternate;
   box-shadow: 
-    0 0 20px 4px rgba(99, 102, 241, 0.15),
+    0 0 20px 4px rgba(27, 156, 138, 0.15),
     inset 0 0 12px rgba(255, 255, 255, 0.8);
   position: relative;
 }
@@ -1439,8 +1439,8 @@ textarea {
   0% { 
     opacity: 0.9;
     transform: scale(0.98);
-    border-top-color: #6366f1;
-    border-bottom-color: #6366f1;
+    border-top-color: #1b9c8a;
+    border-bottom-color: #1b9c8a;
   }
   100% { 
     opacity: 1;
@@ -1461,8 +1461,8 @@ textarea {
 .loading-spinner {
     width: 45px;
     height: 45px;
-    border: 3px solid rgba(99, 102, 241, 0.15);
-    border-top: 3px solid #4f46e5;
+    border: 3px solid rgba(27, 156, 138, 0.15);
+    border-top: 3px solid #117a6b;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);

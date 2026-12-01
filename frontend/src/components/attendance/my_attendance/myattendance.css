@@ -56,7 +56,7 @@
 }
 
 .help-button:hover {
-  color: #4f46e5;
+  color: #117a6b;
   background-color: #c7d2fe;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 
@@ -347,7 +347,7 @@ span {
 }
 
 .number-highlight {
-  color: #6366f1;
+  color: #1b9c8a;
   font-weight: 600;
 }
 
@@ -692,12 +692,12 @@ span {
 }
 
 .date-picker-wrapper .Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #6366f1;
+  border-color: #1b9c8a;
   border-width: 1px;
 }
 
 .date-picker-wrapper .MuiButtonBase-root {
-  color: #6366f1;
+  color: #1b9c8a;
 }
 
 /* Responsive styles for date picker */
@@ -781,13 +781,13 @@ span {
 }
 
 .myattendance-filter-button#show-all.MuiButton-contained {
-  background-color: #6366f1 !important;
+  background-color: #1b9c8a !important;
   color: white !important;
 }
 
 .myattendance-filter-button#show-all.MuiButton-outlined {
-  border-color: #6366f1 !important;
-  color: #6366f1 !important;
+  border-color: #1b9c8a !important;
+  color: #1b9c8a !important;
   border-width: 2px !important;
 }
 
@@ -839,8 +839,8 @@ span {
 /* Show All - Indigo */
 .myattendance-filter-button#show-all:hover, 
 .myattendance-filter-button#show-all:active {
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2), 
-              0 0 12px 4px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 0 4px rgba(27, 156, 138, 0.2), 
+              0 0 12px 4px rgba(27, 156, 138, 0.4);
   transform: translateY(-1px);
   animation: glowingButton 1.5s infinite;
 }
@@ -973,7 +973,7 @@ span {
   color: #1e293b;
 }
 .MuiDialogContent-root b {
-  color: #6366f1;
+  color: #1b9c8a;
 }
 .MuiDialogContent-root ul {
   margin: 0.5em 0 0.5em 1.5em;
