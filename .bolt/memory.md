@@ -2,7 +2,8 @@
 
 ## Product intent & audience
 
-- Frontend application (purpose and audience not yet specified).
+- Full-stack application: `frontend/` (npm-built) and `backend/` (has sign-in and data pages; requires database credentials).
+- Audience not yet specified.
 
 ## Brand personality & voice
 
@@ -14,10 +15,14 @@
 
 ## Decisions, constraints & rationale
 
-- Project root (`/home/project`) has no `package.json`; `npm run build` must be run from `frontend/` directory.
-- Frontend builds successfully via `npm run build` inside `frontend/`.
+- Deployment pipeline runs npm commands from project root `/home/project/`.
+- Added root `package.json` to fix deployment failure: builds frontend from `frontend/`, installs and starts backend from `backend/`.
+- Root build command verified to run successfully end-to-end.
+- Backend needs database credentials configured on the hosting side for full functionality (sign-in, data pages).
+- Frontend also builds independently via `npm run build` inside `frontend/`.
 
 ## Open questions & assumptions
 
 - Meaning of "koro" unclear — possibly a feature name or shorthand; needs clarification if referenced again.
-- Full project structure (backend, other services) unknown.
+- Backend details (framework, API structure, database type) unknown.
+- Full project structure beyond `frontend/` and `backend/` unknown.
