@@ -154,15 +154,13 @@
     position: absolute;
     top: calc(100% + 0.75rem);
     right: 0;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
+    background: #ffffff;
     border-radius: 16px;
-    box-shadow:
-        0 4px 6px -1px rgba(0, 0, 0, 0.1),
-        0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 16px 40px rgba(27, 45, 70, 0.18);
     min-width: 240px;
-    z-index: 10;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    z-index: 100;
+    border: 1px solid rgba(27, 156, 138, 0.2);
+    overflow: hidden;
     animation: dropdownFadeIn 0.3s ease;
 }
 

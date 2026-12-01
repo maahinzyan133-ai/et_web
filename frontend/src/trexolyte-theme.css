@@ -185,6 +185,27 @@ body {
   box-shadow: 0 0 0 3px rgba(27, 156, 138, 0.12);
 }
 
+/* Dropdown options must always be readable (fixes blank/invisible items) */
+.content-wrapper select {
+  color: var(--ink);
+  background-color: #fff;
+}
+
+.content-wrapper select option,
+.content-wrapper select optgroup {
+  background-color: #ffffff;
+  color: var(--ink);
+  font-weight: 400;
+  text-shadow: none;
+  padding: 8px;
+}
+
+.content-wrapper select option:checked,
+.content-wrapper select option:hover {
+  background-color: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
 .content-wrapper button:not(.menu-toggle) {
   border-radius: var(--radius-input);
   font: inherit;
